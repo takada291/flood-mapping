@@ -40,8 +40,7 @@
         }
 
         /* スマホ・狭画面向けUI折りたたみモード */
-        body.ui-collapsed #controls,
-        body.ui-collapsed #nasa-toolbar {
+        body.ui-collapsed #controls {
             display: none !important;
         }
         #btnShowUi {
@@ -65,112 +64,10 @@
             display: block;
         }
 
-        /* 1画面 / 2画面レイアウトコンテナ */
-        #map-wrapper {
-            flex-grow: 1;
-            display: flex;
-            flex-direction: row;
-            width: 100%;
-            min-height: 0;
-            position: relative;
-        }
-        #sentinel-pane {
-            flex: 1;
-            position: relative;
-            display: flex;
-            flex-direction: column;
-            min-width: 0;
-            min-height: 0;
-        }
-        #nasa-pane {
-            flex: 1;
-            position: relative;
-            display: none;
-            flex-direction: column;
-            border-left: 3px solid #0b3d91;
-            min-width: 0;
-            min-height: 0;
-        }
-        #map-wrapper.dual-mode #nasa-pane {
-            display: flex;
-        }
-
-        #map, #map-nasa {
+        #map {
             flex-grow: 1;
             width: 100%;
             position: relative;
-        }
-
-        /* NASA側専用ツールバー */
-        #nasa-toolbar {
-            background: #eef3fb;
-            border-bottom: 1px solid #b8cceb;
-            padding: 5px 8px;
-            display: flex;
-            gap: 5px;
-            align-items: center;
-            flex-wrap: wrap;
-            font-size: 12px;
-            z-index: 950;
-            flex-shrink: 0;
-        }
-        .nasa-badge-title {
-            font-weight: bold;
-            color: #0b3d91;
-            white-space: nowrap;
-        }
-        .nasa-step-btn {
-            padding: 3px 7px;
-            font-size: 12px;
-            background-color: #0b3d91;
-        }
-        .nasa-step-btn:hover { background-color: #082b68; }
-        #btnNasaDiff {
-            background-color: #d63384;
-            padding: 4px 8px;
-            font-size: 11.5px;
-        }
-        #btnNasaDiff:hover { background-color: #b02a6c; }
-        #btnNasaDiff.active {
-            background-color: #17a2b8;
-        }
-        .nasa-link-btn {
-            padding: 4px 8px;
-            font-size: 11.5px;
-            background-color: #495057;
-            text-decoration: none;
-            color: #fff;
-            border-radius: 4px;
-            font-weight: bold;
-            white-space: nowrap;
-        }
-        .nasa-link-btn:hover { background-color: #343a40; }
-
-        /* 2画面時ペイン上部バッジ */
-        #sentinel-pane-badge, #nasa-pane-badge {
-            display: none;
-            position: absolute;
-            top: 10px;
-            left: 52px;
-            z-index: 900;
-            color: #fff;
-            font-size: 11px;
-            font-weight: bold;
-            padding: 3px 9px;
-            border-radius: 12px;
-            pointer-events: none;
-            box-shadow: 0 1px 4px rgba(0,0,0,0.25);
-        }
-        #sentinel-pane-badge {
-            background: rgba(0, 77, 38, 0.88);
-        }
-        #nasa-pane-badge {
-            left: 12px;
-            background: rgba(11, 61, 145, 0.88);
-        }
-        #map-wrapper.dual-mode #sentinel-pane-badge,
-        #map-wrapper.dual-mode #nasa-pane-badge {
-            display: block;
         }
         
         .app-title {
@@ -220,11 +117,11 @@
         #btnAiSearch { background-color: #6f42c1; }
         #btnAiSearch:hover { background-color: #59339d; }
 
-        #btnDualToggle { background-color: #0b3d91; }
-        #btnDualToggle:hover { background-color: #082b68; }
-        #btnDualToggle.active {
-            background-color: #1e7e34;
-            box-shadow: inset 0 0 0 2px #c3e6cb;
+        #btn3dArea { background-color: #0f766e; }
+        #btn3dArea:hover { background-color: #0d5c56; }
+        #btn3dArea.active {
+            background-color: #b91c1c;
+            box-shadow: inset 0 0 0 2px #fecaca;
         }
 
         #btnHideUi {
@@ -253,7 +150,7 @@
             font-weight: bold;
         }
         
-        #infoPanel, #nasaInfoPanel {
+        #infoPanel {
             position: absolute;
             bottom: 30px;
             right: 10px;
@@ -284,37 +181,6 @@
         
         #rainDisplay {
             color: #0056b3; 
-        }
-        #nasaStatusBox {
-            color: #0b3d91;
-            border-color: #b8cceb;
-        }
-        #nasaDatesBox {
-            color: #333;
-            background: rgba(255, 255, 255, 0.96);
-            border-color: #0b3d91;
-            white-space: normal;
-            display: none;
-            font-weight: normal;
-            line-height: 1.5;
-            max-height: 210px;
-            overflow-y: auto;
-        }
-        .obs-chip {
-            display: inline-block;
-            margin: 2px 3px 2px 0;
-            padding: 3px 8px;
-            background: #e7f0ff;
-            color: #0b3d91;
-            border: 1px solid #8fb3ea;
-            border-radius: 10px;
-            font-size: 11px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-        .obs-chip:hover, .obs-chip.selected {
-            background: #0b3d91;
-            color: #fff;
         }
 
         /* リファイン結果パネル */
@@ -363,6 +229,143 @@
             font-size: 11.5px;
         }
 
+        /* ★v3.7: 3D区域選択バー */
+        #areaSelectBar {
+            display: none;
+            position: absolute;
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1200;
+            background: rgba(15, 23, 42, 0.92);
+            color: #fff;
+            padding: 8px 12px;
+            border-radius: 10px;
+            border: 2px solid #14b8a6;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.35);
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            max-width: calc(100vw - 32px);
+            font-size: 12px;
+        }
+        #areaSelectBar.show {
+            display: flex;
+        }
+        .area-handle-icon {
+            width: 16px;
+            height: 16px;
+            background: #ffffff;
+            border: 3px solid #ef4444;
+            border-radius: 50%;
+            box-shadow: 0 1px 5px rgba(0,0,0,0.45);
+            cursor: grab;
+        }
+        .area-handle-icon:active {
+            cursor: grabbing;
+            background: #fecaca;
+        }
+
+        /* ★v3.7: 3D地形ビューアモーダル */
+        #viewer3dModal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 3000;
+            background: #0f172a;
+            flex-direction: column;
+        }
+        #viewer3dModal.show {
+            display: flex;
+        }
+        #viewer3dToolbar {
+            background: #1e293b;
+            color: #f8fafc;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #334155;
+            font-size: 12px;
+            z-index: 10;
+        }
+        .v3d-title {
+            font-weight: bold;
+            font-size: 13.5px;
+            color: #2dd4bf;
+            white-space: nowrap;
+        }
+        .v3d-ctrl {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: rgba(255,255,255,0.08);
+            padding: 4px 8px;
+            border-radius: 6px;
+            white-space: nowrap;
+        }
+        .v3d-ctrl select {
+            background: #0f172a;
+            color: #fff;
+            border: 1px solid #475569;
+            padding: 2px 5px;
+            font-size: 12px;
+        }
+        #viewer3dCanvasWrap {
+            flex: 1;
+            position: relative;
+            width: 100%;
+            min-height: 0;
+            overflow: hidden;
+            touch-action: none;
+        }
+        #viewer3dLoading {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.85);
+            color: #fff;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            z-index: 20;
+            font-size: 14px;
+            font-weight: bold;
+            text-align: center;
+            padding: 20px;
+        }
+        #viewer3dHud {
+            position: absolute;
+            bottom: 12px;
+            left: 12px;
+            z-index: 15;
+            background: rgba(15, 23, 42, 0.78);
+            color: #e2e8f0;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 8px;
+            padding: 7px 10px;
+            font-size: 11.5px;
+            line-height: 1.5;
+            pointer-events: none;
+        }
+        #viewer3dHelp {
+            position: absolute;
+            bottom: 12px;
+            right: 12px;
+            z-index: 15;
+            background: rgba(15, 23, 42, 0.78);
+            color: #cbd5e1;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 11px;
+            line-height: 1.45;
+            pointer-events: none;
+            text-align: right;
+        }
+
         .info.legend {
             background: rgba(255, 255, 255, 0.95);
             padding: 8px 12px;
@@ -408,20 +411,9 @@
         .crosshair::before { top: 9px; left: 0; width: 20px; height: 2px; }
         .crosshair::after { top: 0; left: 9px; width: 2px; height: 20px; }
 
-        /* スマホ縦画面では2画面を上下分割に切替 */
-        @media (max-width: 720px) {
-            #map-wrapper.dual-mode {
-                flex-direction: column;
-            }
-            #map-wrapper.dual-mode #nasa-pane {
-                border-left: none;
-                border-top: 3px solid #0b3d91;
-            }
-        }
         /* 横向きスマホ等の低画面高さ時の省スペース化 */
         @media (max-height: 500px) {
             #controls { padding: 4px 6px; gap: 4px; }
-            #nasa-toolbar { padding: 3px 6px; gap: 4px; }
             button { padding: 4px 8px; font-size: 11.5px; }
             select, input[type="text"], input[type="password"], input[type="date"] { padding: 3px 4px; font-size: 11.5px; }
             .info-box { font-size: 11px; padding: 3px 8px; }
@@ -430,11 +422,10 @@
 </head>
 <body>
 
-<!-- 折りたたみ時に表示されるフローティング復帰ボタン -->
 <button id="btnShowUi" onclick="toggleUiCollapse()">⚙️ メニュー表示</button>
 
 <div id="controls">
-    <span class="app-title">浸水地図 v3.6</span>
+    <span class="app-title">浸水地図 v3.7</span>
 
     <select id="prefSelect" onchange="changePref()">
         <option value="43.064,141.347">北海道</option>
@@ -493,7 +484,7 @@
 
     <div class="filter-group" title="指定した日付以前（日本時間23:59まで）の最新SAR観測データと、同一軌道12日前のデータを比較します">
         <span style="font-size: 11px;">📅</span>
-        <input type="date" id="targetDateInput" onchange="onMainDateChange()" style="border: none; padding: 1px 2px; font-size: 12px; font-weight: bold;">
+        <input type="date" id="targetDateInput" style="border: none; padding: 1px 2px; font-size: 12px; font-weight: bold;">
     </div>
 
     <select id="displayModeSelect" onchange="onDisplayModeChange()" title="浸水判定（赤・オレンジ・青）と、RGB変化カラー合成（赤＝暗化・シアン＝明化）を切り替えます">
@@ -519,75 +510,86 @@
     <button id="btnRefine" onclick="refineForMountain()" disabled title="平地・緩斜面を除外し、山地・谷部の変化シグナルを抽出します（感度「中」「高」で有効）">⛰️ 山地リファイン</button>
     <button id="btnResetRefine" onclick="toggleRefineView()">↩️ 元に戻す</button>
 
-    <button id="btnDualToggle" onclick="toggleDualScreen()" title="Sentinel-1とNASA NISAR(GCOV)を2画面で連動表示します">🛰️ 2画面(NASA)</button>
+    <!-- ★v3.7: 区域限定3D表示ボタン -->
+    <button id="btn3dArea" onclick="toggle3dAreaSelector()" disabled title="判定後の地図から区域を限定して3D地形表示します">🏔️ 区域3D</button>
     <button id="btnHideUi" onclick="toggleUiCollapse()" title="操作バーを折りたたんで地図を広く表示します">▲ 隠す</button>
 </div>
 
-<div id="map-wrapper">
-    <!-- 左ペイン: Sentinel-1（メイン） -->
-    <div id="sentinel-pane">
-        <div id="sentinel-pane-badge">🛰️ Sentinel-1 (Cバンド・2時期変化)</div>
-        <div id="map">
-            <div class="crosshair"></div>
+<div id="map">
+    <div class="crosshair"></div>
 
-            <!-- リファイン結果パネル -->
-            <div id="aiRefinePanel">
-                <div class="refine-header" id="refineHeaderTitle">
-                    <span id="refineTitleText">✨ リファイン結果</span>
-                    <span class="refine-close" onclick="document.getElementById('aiRefinePanel').style.display='none'">✕</span>
-                </div>
-                <div id="refineStatsBox" class="refine-stats"></div>
-            </div>
-            
-            <div id="infoPanel">
-                <div id="rainDisplay" class="info-box" style="display: none;">🌧️ 観測前3日間の雨量: 未取得</div>
-                <div id="obsDateDisplay" class="info-box">🛰️ SAR観測日時: 未取得</div>
-            </div>
-        </div>
+    <!-- ★v3.7: 3D区域選択フローティングバー -->
+    <div id="areaSelectBar">
+        <span>📐 四隅の●を動かして3D範囲を指定: <strong id="areaSizeText">-</strong></span>
+        <button style="background:#14b8a6; color:#042f2e;" onclick="launch3dFromSelection()">✅ この区域を3D化</button>
+        <button style="background:#64748b;" onclick="cancel3dAreaSelector()">✕ キャンセル</button>
     </div>
 
-    <!-- 右ペイン: NASA NISAR GCOV（2画面オプション時のみ表示・GCOV固定） -->
-    <div id="nasa-pane">
-        <div id="nasa-toolbar">
-            <span class="nasa-badge-title">🛰️ NISAR(GCOV)</span>
-            <button class="nasa-step-btn" onclick="stepNasaDate(-1)" title="1日前へ">◀</button>
-            <input type="date" id="nasaDateInput" onchange="onNasaDateManualChange()" title="表示日（大雨後など）" style="padding: 2px 3px; font-size: 11.5px; font-weight: bold;">
-            <button class="nasa-step-btn" onclick="stepNasaDate(1)" title="1日後へ">▶</button>
-
-            <span style="font-size:11px; color:#555; font-weight:bold;">比較前:</span>
-            <input type="date" id="nasaCompareDateInput" title="2時期差分で比較する過去日" style="padding: 2px 3px; font-size: 11.5px;">
-            <button id="btnNasaDiff" onclick="toggleNasaDiffMode()" title="表示日と比較前日の2枚の画像を比べ、暗くなった所（浸水・変化）を赤色で強調表示します">🔥 差分比較</button>
-
-            <label style="display:flex; align-items:center; gap:2px; font-weight:bold; color:#333; font-size:11px;">
-                <span>透過</span>
-                <input type="range" id="nasaOpacityRange" min="0.2" max="1.0" step="0.05" value="0.95" oninput="updateNasaOpacity()" style="width: 50px;">
-            </label>
-            <button class="nasa-step-btn" id="btnNasaFindDates" onclick="searchNisarDates()" title="タイル全体で実際に表示できるNISAR(GCOV)観測日を最大10日分（最大120日前まで遡って）自動検索します">🔍 観測日</button>
-            <a id="nasaWorldviewLink" class="nasa-link-btn" href="https://worldview.earthdata.nasa.gov/" target="_blank" rel="noopener" title="現在の場所・日付をNASA Worldviewで開く">🌐 WV</a>
+    <!-- リファイン結果パネル -->
+    <div id="aiRefinePanel">
+        <div class="refine-header" id="refineHeaderTitle">
+            <span id="refineTitleText">✨ リファイン結果</span>
+            <span class="refine-close" onclick="document.getElementById('aiRefinePanel').style.display='none'">✕</span>
         </div>
-        <div id="map-nasa">
-            <div id="nasa-pane-badge">🛰️ NASA NISAR (GCOV)</div>
-            <div class="crosshair"></div>
-            <div id="nasaInfoPanel">
-                <div id="nasaDatesBox" class="info-box"></div>
-                <div id="nasaStatusBox" class="info-box">🛰️ NISAR(GCOV): 待機中</div>
-            </div>
+        <div id="refineStatsBox" class="refine-stats"></div>
+    </div>
+    
+    <div id="infoPanel">
+        <div id="rainDisplay" class="info-box" style="display: none;">🌧️ 観測前3日間の雨量: 未取得</div>
+        <div id="obsDateDisplay" class="info-box">🛰️ SAR観測日時: 未取得</div>
+    </div>
+</div>
+
+<!-- ★v3.7: 区域限定3D地形ビューアモーダル -->
+<div id="viewer3dModal">
+    <div id="viewer3dToolbar">
+        <span class="v3d-title">🏔️ 区域3D地形ビューア</span>
+
+        <div class="v3d-ctrl">
+            <span>背景:</span>
+            <select id="v3dBaseSelect" onchange="change3dBaseMap()">
+                <option value="photo">最新空中写真</option>
+                <option value="pale">淡色地図</option>
+                <option value="std">標準地図</option>
+            </select>
+        </div>
+
+        <div class="v3d-ctrl">
+            <span>高さ強調:</span>
+            <input type="range" id="v3dExagRange" min="1.0" max="3.0" step="0.1" value="1.5" oninput="update3dExaggeration()" style="width: 75px;">
+            <span id="v3dExagVal">1.5x</span>
+        </div>
+
+        <div class="v3d-ctrl">
+            <span>判定透過:</span>
+            <input type="range" id="v3dOverlayRange" min="0" max="1" step="0.05" value="0.95" oninput="update3dOverlayAlpha()" style="width: 75px;">
+            <span id="v3dOverlayVal">95%</span>
+        </div>
+
+        <button style="background:#0284c7;" onclick="reset3dCamera()">🧭 視点リセット</button>
+        <button style="background:#ef4444; margin-left:auto;" onclick="close3dViewer()">✕ 2D地図へ戻る</button>
+    </div>
+
+    <div id="viewer3dCanvasWrap">
+        <div id="viewer3dLoading">
+            <div id="viewer3dLoadingMsg">⏳ 標高データと判定画像を3D構築中...</div>
+        </div>
+        <div id="viewer3dHud"></div>
+        <div id="viewer3dHelp">
+            左ドラッグ / 1本指：回転<br>
+            ホイール / ピンチ：拡大・縮小<br>
+            右ドラッグ / 2本指：平行移動
         </div>
     </div>
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
 <script>
     function formatDateJST(dateObj) {
         const jst = new Date(dateObj.getTime() + 9 * 60 * 60 * 1000);
         return jst.toISOString().split('T')[0];
-    }
-
-    function addDaysToDateStr(dateStr, deltaDays) {
-        const d = new Date(`${dateStr}T12:00:00Z`);
-        d.setUTCDate(d.getUTCDate() + deltaDays);
-        return d.toISOString().split('T')[0];
     }
 
     function formatDateTimeJST(dateObj) {
@@ -619,22 +621,15 @@
 
     function initDateInput() {
         const dateInput = document.getElementById('targetDateInput');
-        const nasaDateInput = document.getElementById('nasaDateInput');
-        const nasaCompareInput = document.getElementById('nasaCompareDateInput');
         const todayJst = formatDateJST(new Date());
         dateInput.value = todayJst;
         dateInput.max = todayJst;
-        nasaDateInput.value = todayJst;
-        nasaDateInput.max = todayJst;
-        nasaCompareInput.value = addDaysToDateStr(todayJst, -12);
-        nasaCompareInput.max = todayJst;
     }
 
     function toggleUiCollapse() {
         document.body.classList.toggle('ui-collapsed');
         setTimeout(() => {
             map.invalidateSize();
-            if (mapNasa) mapNasa.invalidateSize();
         }, 100);
     }
 
@@ -713,7 +708,8 @@
                 </div>
                 <div style="margin-top: 8px; font-size: 11px; color: #666; line-height: 1.35;">
                     ※「💧 浸水リファイン」は地理院標高から川・沼の水位を推定し、高台の誤検知と細かい砂嵐を除去します。<br>
-                    ※「⛰️ 山地リファイン」は平地を除き、山地・谷部の変化を抽出します。
+                    ※「⛰️ 山地リファイン」は平地を除き、山地・谷部の変化を抽出します。<br>
+                    ※「🏔️ 区域3D」は指定した範囲の地形と判定結果を立体表示します。
                 </div>
             </div>
         `;
@@ -734,744 +730,15 @@
     legend.addTo(map);
 
     // ==========================================
-    // ★v3.6: NASA NISAR(GCOV)固定 ＆ タイル全体判定による最大10日分自動遡及検索
-    // ==========================================
-    let isDualMode = false;
-    let mapNasa = null;
-    let nasaTileLayer = null;
-    let nasaDiffOverlay = null;
-    let isNasaDiffMode = false;
-    let isSyncingMaps = false;
-    let gibsLayersLoaded = false;
-    let selectedNasaLayerMeta = null;
-    let verifiedNisarDates = [];
-
-    function initNasaMapIfNeeded() {
-        if (mapNasa) return;
-
-        mapNasa = L.map('map-nasa', { preferCanvas: true, zoomControl: false })
-            .setView(map.getCenter(), map.getZoom());
-        L.control.scale({ imperial: false, metric: true, position: 'bottomleft' }).addTo(mapNasa);
-
-        const paleN = L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', opt);
-        const stdN = L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png', opt);
-        const photoN = L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg', opt);
-        const esriN = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', optEsri);
-        paleN.addTo(mapNasa);
-
-        L.control.layers({
-            "淡色地図": paleN,
-            "標準地図": stdN,
-            "最新空中写真": photoN,
-            "衛星画像（Esri）": esriN
-        }, null, { collapsed: true }).addTo(mapNasa);
-
-        map.on('move', () => {
-            if (!isDualMode || !mapNasa || isSyncingMaps) return;
-            isSyncingMaps = true;
-            mapNasa.setView(map.getCenter(), map.getZoom(), { animate: false });
-            isSyncingMaps = false;
-        });
-        map.on('moveend', updateNasaWorldviewLink);
-
-        mapNasa.on('move', () => {
-            if (!isDualMode || isSyncingMaps) return;
-            isSyncingMaps = true;
-            map.setView(mapNasa.getCenter(), mapNasa.getZoom(), { animate: false });
-            isSyncingMaps = false;
-        });
-        mapNasa.on('moveend', updateNasaWorldviewLink);
-    }
-
-    function toggleDualScreen() {
-        const wrapper = document.getElementById('map-wrapper');
-        const btn = document.getElementById('btnDualToggle');
-        isDualMode = !isDualMode;
-
-        if (isDualMode) {
-            wrapper.classList.add('dual-mode');
-            btn.classList.add('active');
-            btn.innerText = "🖥️ 1画面に戻す";
-
-            initNasaMapIfNeeded();
-
-            const mainDate = document.getElementById('targetDateInput').value;
-            const nasaDateEl = document.getElementById('nasaDateInput');
-            const nasaCmpEl = document.getElementById('nasaCompareDateInput');
-            if (mainDate && !nasaDateEl.dataset.userEdited) {
-                nasaDateEl.value = mainDate;
-                nasaCmpEl.value = addDaysToDateStr(mainDate, -12);
-            }
-
-            setTimeout(() => {
-                map.invalidateSize();
-                mapNasa.invalidateSize();
-                isSyncingMaps = true;
-                mapNasa.setView(map.getCenter(), map.getZoom(), { animate: false });
-                isSyncingMaps = false;
-                updateNasaWorldviewLink();
-            }, 80);
-
-            if (!gibsLayersLoaded) {
-                loadNasaGcovLayer();
-            } else if (!isNasaDiffMode) {
-                updateNasaLayer();
-            }
-        } else {
-            wrapper.classList.remove('dual-mode');
-            btn.classList.remove('active');
-            btn.innerText = "🛰️ 2画面(NASA)";
-            setTimeout(() => {
-                map.invalidateSize();
-            }, 80);
-        }
-    }
-
-    function onMainDateChange() {
-        const mainDate = document.getElementById('targetDateInput').value;
-        const nasaDateEl = document.getElementById('nasaDateInput');
-        const nasaCmpEl = document.getElementById('nasaCompareDateInput');
-        if (mainDate) {
-            nasaDateEl.value = mainDate;
-            nasaCmpEl.value = addDaysToDateStr(mainDate, -12);
-            delete nasaDateEl.dataset.userEdited;
-            if (isDualMode && gibsLayersLoaded) {
-                clearNasaDiffMode();
-                updateNasaLayer();
-            }
-        }
-    }
-
-    function onNasaDateManualChange() {
-        const nasaDateEl = document.getElementById('nasaDateInput');
-        nasaDateEl.dataset.userEdited = "1";
-        if (nasaDateEl.value) {
-            document.getElementById('nasaCompareDateInput').value = addDaysToDateStr(nasaDateEl.value, -12);
-        }
-        clearNasaDiffMode();
-        updateNasaLayer();
-    }
-
-    function stepNasaDate(deltaDays) {
-        const nasaDateEl = document.getElementById('nasaDateInput');
-        if (!nasaDateEl.value) return;
-        const nextStr = addDaysToDateStr(nasaDateEl.value, deltaDays);
-        const maxStr = nasaDateEl.max || formatDateJST(new Date());
-        if (nextStr > maxStr) return;
-        nasaDateEl.value = nextStr;
-        nasaDateEl.dataset.userEdited = "1";
-        document.getElementById('nasaCompareDateInput').value = addDaysToDateStr(nextStr, -12);
-        clearNasaDiffMode();
-        updateNasaLayer();
-    }
-
-    function updateNasaOpacity() {
-        const val = parseFloat(document.getElementById('nasaOpacityRange').value);
-        if (nasaTileLayer) nasaTileLayer.setOpacity(val);
-        if (nasaDiffOverlay) nasaDiffOverlay.setOpacity(val);
-    }
-
-    function clearNasaDiffMode() {
-        isNasaDiffMode = false;
-        if (nasaDiffOverlay && mapNasa) {
-            mapNasa.removeLayer(nasaDiffOverlay);
-            nasaDiffOverlay = null;
-        }
-        const btnDiff = document.getElementById('btnNasaDiff');
-        if (btnDiff) {
-            btnDiff.classList.remove('active');
-            btnDiff.innerText = "🔥 差分比較";
-        }
-        const badge = document.getElementById('nasa-pane-badge');
-        if (badge) badge.innerText = "🛰️ NASA NISAR (GCOV)";
-    }
-
-    function updateNasaWorldviewLink() {
-        const link = document.getElementById('nasaWorldviewLink');
-        if (!link) return;
-        const dateStr = document.getElementById('nasaDateInput').value || formatDateJST(new Date());
-        const b = map.getBounds();
-        const vParam = `${b.getWest().toFixed(4)},${b.getSouth().toFixed(4)},${b.getEast().toFixed(4)},${b.getNorth().toFixed(4)}`;
-        const selectedId = selectedNasaLayerMeta ? selectedNasaLayerMeta.id : "";
-        const lParam = selectedId ? `Reference_Labels_15m,Reference_Features_15m,${selectedId}` : `Reference_Labels_15m,Reference_Features_15m`;
-        link.href = `https://worldview.earthdata.nasa.gov/?v=${vParam}&t=${dateStr}-T00%3A00%3A00Z&l=${encodeURIComponent(lParam)}`;
-    }
-
-    async function loadNasaGcovLayer() {
-        const statusEl = document.getElementById('nasaStatusBox');
-        statusEl.innerText = "🛰️ NISAR(GCOV): レイヤー情報を取得中...";
-
-        try {
-            const resp = await fetch('https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/1.0.0/WMTSCapabilities.xml');
-            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-            const xmlText = await resp.text();
-
-            const layerMatches = xmlText.match(/<Layer>[\s\S]*?<\/Layer>/g) || [];
-            const found = [];
-
-            for (const block of layerMatches) {
-                const idMatch = block.match(/<ows:Identifier>([^<]+)<\/ows:Identifier>/);
-                if (!idMatch) continue;
-                const id = idMatch[1].trim();
-                const upperId = id.toUpperCase();
-                if (!upperId.includes('NISAR')) continue;
-
-                const titleMatch = block.match(/<ows:Title>([^<]+)<\/ows:Title>/);
-                const title = titleMatch ? titleMatch[1].trim() : id;
-
-                const tmsMatch = block.match(/<TileMatrixSet>(GoogleMapsCompatible_Level\d+)<\/TileMatrixSet>/);
-                const tms = tmsMatch ? tmsMatch[1] : 'GoogleMapsCompatible_Level9';
-                const levelMatch = tms.match(/Level(\d+)/i);
-                const maxNativeZoom = levelMatch ? parseInt(levelMatch[1], 10) : 9;
-
-                const resMatch = block.match(/<ResourceURL[^>]+resourceType="tile"[^>]+template="([^"]+)"/);
-                let template = resMatch ? resMatch[1] : "";
-                if (!template) {
-                    const fmtMatch = block.match(/<Format>image\/(png|jpeg)<\/Format>/i);
-                    const ext = (fmtMatch && fmtMatch[1].toLowerCase() === 'jpeg') ? 'jpg' : 'png';
-                    template = `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/${id}/default/{Time}/${tms}/{TileMatrix}/{TileRow}/{TileCol}.${ext}`;
-                }
-
-                let priority = 20;
-                if (upperId.includes('POLARIMETRIC_COVARIANCE') || upperId.includes('GCOV')) {
-                    priority = 1;
-                } else if (upperId.includes('POLARIMETRIC') || upperId.includes('RGB') || upperId.includes('FALSE')) {
-                    priority = 3;
-                } else if (upperId.includes('HH')) {
-                    priority = 8;
-                }
-                if (upperId.includes('12DAY') || upperId.includes('MONTHLY')) priority += 10;
-
-                found.push({ id, title, tms, maxNativeZoom, template, priority });
-            }
-
-            found.sort((a, b) => (a.priority - b.priority) || a.id.localeCompare(b.id));
-            if (found.length > 0) {
-                selectedNasaLayerMeta = found[0];
-                gibsLayersLoaded = true;
-                updateNasaLayer();
-            } else {
-                throw new Error("GIBSカタログ内にNISARレイヤーが見つかりませんでした");
-            }
-        } catch (err) {
-            console.warn("NASA GIBS Capabilities取得エラー:", err);
-            statusEl.innerText = `⚠️ NISARレイヤー取得失敗 (${err.message})`;
-        }
-    }
-
-    function buildGibsTileUrl(meta, dateStr, z, x, y) {
-        return meta.template
-            .replace('{Time}', dateStr)
-            .replace('{TileMatrixSet}', meta.tms)
-            .replace('{TileMatrix}', z)
-            .replace('{TileRow}', y)
-            .replace('{TileCol}', x);
-    }
-
-    function updateNasaLayer() {
-        if (!mapNasa) return;
-        const dateStr = document.getElementById('nasaDateInput').value || formatDateJST(new Date());
-        const opacity = parseFloat(document.getElementById('nasaOpacityRange').value);
-        const statusEl = document.getElementById('nasaStatusBox');
-
-        if (nasaTileLayer) {
-            mapNasa.removeLayer(nasaTileLayer);
-            nasaTileLayer = null;
-        }
-
-        const meta = selectedNasaLayerMeta;
-        if (!meta) {
-            statusEl.innerText = "🛰️ NISAR(GCOV): 読込準備中";
-            return;
-        }
-
-        const tileUrl = meta.template
-            .replace('{Time}', dateStr)
-            .replace('{TileMatrixSet}', meta.tms)
-            .replace('{TileMatrix}', '{z}')
-            .replace('{TileRow}', '{y}')
-            .replace('{TileCol}', '{x}');
-
-        nasaTileLayer = L.tileLayer(tileUrl, {
-            maxZoom: 18,
-            maxNativeZoom: meta.maxNativeZoom,
-            opacity: opacity,
-            crossOrigin: 'anonymous',
-            attribution: 'NASA GIBS / NISAR'
-        });
-
-        let loadedTiles = 0;
-        nasaTileLayer.on('tileload', () => {
-            loadedTiles++;
-            if (!isNasaDiffMode) {
-                statusEl.innerText = `🛰️ NISAR(GCOV) [${dateStr}] 表示中`;
-            }
-        });
-        nasaTileLayer.on('tileerror', () => {
-            if (loadedTiles === 0 && !isNasaDiffMode) {
-                statusEl.innerText = `🛰️ NISAR [${dateStr}] タイルなし（🔍観測日で表示可能日を検索）`;
-            }
-        });
-
-        nasaTileLayer.addTo(mapNasa);
-        if (!isNasaDiffMode) {
-            statusEl.innerText = `🛰️ NISAR(GCOV) [${dateStr}] 読込中...`;
-            document.getElementById('nasa-pane-badge').innerText = `🛰️ NISAR GCOV (${dateStr})`;
-        }
-        updateNasaWorldviewLink();
-    }
-
-    // NASA GIBS 2時期差分強調（ブラウザCanvasで比較前日→表示日の暗化箇所を赤抽出）
-    async function toggleNasaDiffMode() {
-        if (isNasaDiffMode) {
-            clearNasaDiffMode();
-            updateNasaLayer();
-            return;
-        }
-        await runNasaDiffComparison();
-    }
-
-    async function runNasaDiffComparison() {
-        if (!mapNasa) return;
-        const meta = selectedNasaLayerMeta;
-        if (!meta) {
-            alert("NASA NISAR(GCOV)レイヤーが読み込まれていません。");
-            return;
-        }
-
-        const afterDate = document.getElementById('nasaDateInput').value;
-        const beforeDate = document.getElementById('nasaCompareDateInput').value;
-        if (!afterDate || !beforeDate) {
-            alert("表示日と比較前日の両方を指定してください。");
-            return;
-        }
-        if (afterDate === beforeDate) {
-            alert("表示日と比較前日が同じ日付です。異なる観測日を指定してください。");
-            return;
-        }
-
-        const btnDiff = document.getElementById('btnNasaDiff');
-        const statusEl = document.getElementById('nasaStatusBox');
-        btnDiff.disabled = true;
-        btnDiff.innerText = "⏳ 差分計算中...";
-        statusEl.innerText = `🔥 NISAR 2時期差分計算中 (${beforeDate} → ${afterDate})...`;
-
-        try {
-            let z = Math.min(Math.max(Math.round(mapNasa.getZoom()), 7), meta.maxNativeZoom);
-            const bounds = mapNasa.getBounds();
-            let topLeft, bottomRight, minX, maxX, minY, maxY;
-            while (z > 6) {
-                topLeft = mapNasa.project(bounds.getNorthWest(), z);
-                bottomRight = mapNasa.project(bounds.getSouthEast(), z);
-                minX = Math.floor(topLeft.x / 256);
-                maxX = Math.floor(bottomRight.x / 256);
-                minY = Math.floor(topLeft.y / 256);
-                maxY = Math.floor(bottomRight.y / 256);
-                if ((maxX - minX + 1) * (maxY - minY + 1) <= 64) break;
-                z--;
-            }
-
-            const tilesX = maxX - minX + 1;
-            const tilesY = maxY - minY + 1;
-            const cw = tilesX * 256;
-            const ch = tilesY * 256;
-
-            const loadDateCanvas = async (dateStr) => {
-                const cv = document.createElement('canvas');
-                cv.width = cw;
-                cv.height = ch;
-                const ctx = cv.getContext('2d', { willReadFrequently: true });
-                let okCount = 0;
-
-                const promises = [];
-                for (let tx = minX; tx <= maxX; tx++) {
-                    for (let ty = minY; ty <= maxY; ty++) {
-                        const url = buildGibsTileUrl(meta, dateStr, z, tx, ty);
-                        promises.push(new Promise((resolve) => {
-                            const img = new Image();
-                            img.crossOrigin = 'anonymous';
-                            img.onload = () => {
-                                try {
-                                    ctx.drawImage(img, (tx - minX) * 256, (ty - minY) * 256, 256, 256);
-                                    okCount++;
-                                } catch (e) {}
-                                resolve();
-                            };
-                            img.onerror = () => resolve();
-                            img.src = url;
-                        }));
-                    }
-                }
-                await Promise.all(promises);
-                return { canvas: cv, okCount };
-            };
-
-            const [beforeRes, afterRes] = await Promise.all([
-                loadDateCanvas(beforeDate),
-                loadDateCanvas(afterDate)
-            ]);
-
-            if (beforeRes.okCount === 0 || afterRes.okCount === 0) {
-                const missing = beforeRes.okCount === 0 && afterRes.okCount === 0
-                    ? `両日（${beforeDate}・${afterDate}）`
-                    : (beforeRes.okCount === 0 ? `比較前日（${beforeDate}）` : `表示日（${afterDate}）`);
-                alert(`${missing}のNISAR観測タイルが見つかりませんでした。\n「🔍 観測日」から実際に表示可能な2つの日付を選んでお試しください。`);
-                statusEl.innerText = `⚠️ ${missing}のタイルなし`;
-                return;
-            }
-
-            const bData = beforeRes.canvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, cw, ch).data;
-            const aData = afterRes.canvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, cw, ch).data;
-            const totalPx = cw * ch;
-
-            const sens = getSelectedSensitivity();
-            let minDrop, maxRatio, maxAfterLuma, minBeforeLuma;
-            if (sens === 'low') {
-                minDrop = 38; maxRatio = 0.56; maxAfterLuma = 85; minBeforeLuma = 48;
-            } else if (sens === 'high') {
-                minDrop = 18; maxRatio = 0.78; maxAfterLuma = 125; minBeforeLuma = 30;
-            } else {
-                minDrop = 26; maxRatio = 0.68; maxAfterLuma = 105; minBeforeLuma = 38;
-            }
-
-            const mask = new Uint8Array(totalPx);
-            for (let i = 0; i < totalPx; i++) {
-                const idx = i * 4;
-                const a1 = bData[idx + 3];
-                const a2 = aData[idx + 3];
-                if (a1 < 120 || a2 < 120) continue;
-
-                const r1 = bData[idx], g1 = bData[idx + 1], bl1 = bData[idx + 2];
-                const r2 = aData[idx], g2 = aData[idx + 1], bl2 = aData[idx + 2];
-
-                if ((r1 + g1 + bl1) < 9 || (r2 + g2 + bl2) < 6) continue;
-
-                const luma1 = 0.299 * r1 + 0.587 * g1 + 0.114 * bl1;
-                const luma2 = 0.299 * r2 + 0.587 * g2 + 0.114 * bl2;
-
-                if (luma1 < 36 && luma2 < 36) {
-                    mask[i] = 2;
-                    continue;
-                }
-
-                const drop = luma1 - luma2;
-                const ratio = luma2 / Math.max(luma1, 1);
-                if (luma1 >= minBeforeLuma && drop >= minDrop && ratio <= maxRatio && luma2 <= maxAfterLuma) {
-                    mask[i] = 1;
-                }
-            }
-
-            const outCanvas = document.createElement('canvas');
-            outCanvas.width = cw;
-            outCanvas.height = ch;
-            const outCtx = outCanvas.getContext('2d');
-            const outImg = outCtx.createImageData(cw, ch);
-            const out = outImg.data;
-            let redPxCount = 0;
-
-            for (let y = 1; y < ch - 1; y++) {
-                for (let x = 1; x < cw - 1; x++) {
-                    const i = y * cw + x;
-                    const t = mask[i];
-                    if (t === 0) continue;
-
-                    let cnt = 0;
-                    for (let dy = -1; dy <= 1; dy++) {
-                        const row = (y + dy) * cw + x;
-                        for (let dx = -1; dx <= 1; dx++) {
-                            if (mask[row + dx] === t) cnt++;
-                        }
-                    }
-                    if (t === 1 && cnt >= 3) {
-                        const p = i * 4;
-                        out[p] = 255; out[p + 1] = 20; out[p + 2] = 20; out[p + 3] = 210;
-                        redPxCount++;
-                    } else if (t === 2 && cnt >= 4) {
-                        const p = i * 4;
-                        out[p] = 0; out[p + 1] = 80; out[p + 2] = 255; out[p + 3] = 125;
-                    }
-                }
-            }
-            outCtx.putImageData(outImg, 0, 0);
-
-            const nw = mapNasa.unproject([minX * 256, minY * 256], z);
-            const se = mapNasa.unproject([(maxX + 1) * 256, (maxY + 1) * 256], z);
-            const overlayBounds = L.latLngBounds(nw, se);
-
-            if (nasaTileLayer && mapNasa.hasLayer(nasaTileLayer)) {
-                mapNasa.removeLayer(nasaTileLayer);
-            }
-            if (nasaDiffOverlay) {
-                mapNasa.removeLayer(nasaDiffOverlay);
-            }
-
-            const opacity = parseFloat(document.getElementById('nasaOpacityRange').value);
-            nasaDiffOverlay = L.imageOverlay(outCanvas.toDataURL('image/png'), overlayBounds, {
-                opacity: opacity,
-                zIndex: 12,
-                interactive: false
-            }).addTo(mapNasa);
-
-            isNasaDiffMode = true;
-            btnDiff.classList.add('active');
-            btnDiff.innerText = "↩️ 単日へ";
-            document.getElementById('nasa-pane-badge').innerText = `🔥 NISAR 差分 (${beforeDate}→${afterDate})`;
-            statusEl.innerText = `🔥 NISAR差分 [${beforeDate} → ${afterDate}] 赤:暗化(${redPxCount.toLocaleString()}px)`;
-
-        } catch (err) {
-            console.error(err);
-            alert("NASA差分計算中にエラーが発生しました。\n詳細: " + err.message);
-            statusEl.innerText = `⚠️ NASA差分エラー`;
-        } finally {
-            btnDiff.disabled = false;
-            if (!isNasaDiffMode) btnDiff.innerText = "🔥 差分比較";
-        }
-    }
-
-    // ★v3.6: 256x256タイル全体をサンプリング検証し、中心が暗い水面や境界付近でも確実に表示可能日を検出
-    function checkGibsTileHasData(meta, dateStr, z, tx, ty) {
-        return new Promise((resolve) => {
-            const img = new Image();
-            img.crossOrigin = 'anonymous';
-            const timer = setTimeout(() => resolve(false), 6000);
-
-            img.onload = () => {
-                clearTimeout(timer);
-                try {
-                    const cv = document.createElement('canvas');
-                    cv.width = 256;
-                    cv.height = 256;
-                    const ctx = cv.getContext('2d', { willReadFrequently: true });
-                    ctx.drawImage(img, 0, 0, 256, 256);
-
-                    // タイル全体（256x256）を4px間隔（4,096点）で走査
-                    const data = ctx.getImageData(0, 0, 256, 256).data;
-                    let validPx = 0;
-                    let samplePx = 0;
-                    for (let y = 0; y < 256; y += 4) {
-                        const rowOffset = y * 256 * 4;
-                        for (let x = 0; x < 256; x += 4) {
-                            samplePx++;
-                            const idx = rowOffset + x * 4;
-                            const r = data[idx], g = data[idx + 1], b = data[idx + 2], a = data[idx + 3];
-                            if (a > 60 && (r + g + b) >= 12) {
-                                validPx++;
-                            }
-                        }
-                    }
-                    // タイル全体の3%以上に有効ピクセルがあれば表示可能と判定
-                    resolve(samplePx > 0 && (validPx / samplePx) >= 0.03);
-                } catch (e) {
-                    resolve(false);
-                }
-            };
-            img.onerror = () => {
-                clearTimeout(timer);
-                resolve(false);
-            };
-            img.src = buildGibsTileUrl(meta, dateStr, z, tx, ty);
-        });
-    }
-
-    // ★v3.6: 表示可能なNISAR(GCOV)観測日が最大10日分見つかるまで自動で最大120日前まで遡って検証
-    async function searchNisarDates() {
-        if (!selectedNasaLayerMeta) {
-            await loadNasaGcovLayer();
-            if (!selectedNasaLayerMeta) {
-                alert("NISAR(GCOV)レイヤーの初期化に失敗しました。");
-                return;
-            }
-        }
-
-        const btn = document.getElementById('btnNasaFindDates');
-        const box = document.getElementById('nasaDatesBox');
-        const center = map.getCenter();
-        const baseStr = document.getElementById('targetDateInput').value || formatDateJST(new Date());
-        const todayStr = formatDateJST(new Date());
-
-        const TARGET_VALID_COUNT = 10;
-        const MAX_BACK_DAYS = 120;
-        const startSearchStr = addDaysToDateStr(baseStr, -MAX_BACK_DAYS);
-        let endSearchStr = addDaysToDateStr(baseStr, 10);
-        if (endSearchStr > todayStr) endSearchStr = todayStr;
-
-        btn.disabled = true;
-        btn.innerText = "⏳";
-        box.style.display = 'block';
-        box.innerHTML = `🛰️ 最大${TARGET_VALID_COUNT}日分の表示可能なNISAR(GCOV)観測日を検索中...`;
-
-        try {
-            // 1. 新しい日付から順に最大120日前までの候補日リストを作成
-            const candidateDates = [];
-            let cur = endSearchStr;
-            while (cur >= startSearchStr) {
-                candidateDates.push(cur);
-                cur = addDaysToDateStr(cur, -1);
-            }
-
-            // 2. 裏側でASF DAAC（GCOV優先・最大250件）から観測時刻・朝夕メタデータを並列取得
-            const asfPromise = (async () => {
-                const timeMap = new Map();
-                const fetchAsf = async (extraParam) => {
-                    const url = `https://api.daac.asf.alaska.edu/services/search/param?dataset=NISAR${extraParam}&intersectsWith=${encodeURIComponent(`POINT(${center.lng.toFixed(5)} ${center.lat.toFixed(5)})`)}&start=${startSearchStr}T00:00:00Z&end=${endSearchStr}T23:59:59Z&maxResults=250&output=geojson`;
-                    try {
-                        const r = await fetch(url);
-                        if (!r.ok) return [];
-                        const gj = await r.json();
-                        return gj.features || [];
-                    } catch (e) { return []; }
-                };
-                let feats = await fetchAsf('&processingLevel=GCOV');
-                if (feats.length === 0) feats = await fetchAsf('');
-                for (const f of feats) {
-                    const st = f.properties && (f.properties.startTime || f.properties.stopTime);
-                    if (!st) continue;
-                    const dt = new Date(st);
-                    const utcDate = dt.toISOString().split('T')[0];
-                    if (!timeMap.has(utcDate)) {
-                        timeMap.set(utcDate, {
-                            ms: dt.getTime(),
-                            jstLabel: formatShortDateTimeJST(dt),
-                            todLabel: getJstTimeOfDayLabel(dt)
-                        });
-                    }
-                }
-                return timeMap;
-            })();
-
-            // 3. 画面中心を含むGIBSタイル（Z8〜Z10）全体を10日並列バッチで検証し、10日分見つかり次第終了
-            const meta = selectedNasaLayerMeta;
-            const checkZoom = Math.min(meta.maxNativeZoom, Math.max(8, Math.min(10, Math.round(mapNasa.getZoom()))));
-            const pt = mapNasa.project(center, checkZoom);
-            const tx = Math.floor(pt.x / 256);
-            const ty = Math.floor(pt.y / 256);
-
-            const validDates = [];
-            const batchSize = 10;
-            for (let i = 0; i < candidateDates.length; i += batchSize) {
-                const batch = candidateDates.slice(i, i + batchSize);
-                const results = await Promise.all(
-                    batch.map(dStr => checkGibsTileHasData(meta, dStr, checkZoom, tx, ty).then(ok => ok ? dStr : null))
-                );
-                results.forEach(d => { if (d) validDates.push(d); });
-                const doneCount = Math.min(i + batchSize, candidateDates.length);
-                box.innerHTML = `🛰️ タイル全体で表示可能なNISAR(GCOV)を検証中... (${doneCount}/${candidateDates.length}日・発見: ${Math.min(validDates.length, TARGET_VALID_COUNT)}/${TARGET_VALID_COUNT}日)`;
-
-                if (validDates.length >= TARGET_VALID_COUNT) {
-                    break;
-                }
-            }
-
-            const asfTimeMap = await asfPromise;
-
-            if (validDates.length === 0) {
-                box.innerHTML = `<div style="display:flex; justify-content:space-between;"><strong>NISAR(GCOV)観測日（${startSearchStr}〜${endSearchStr}）</strong><span style="cursor:pointer; color:#888; font-weight:bold;" onclick="document.getElementById('nasaDatesBox').style.display='none'">✕</span></div>この期間に表示可能なGIBSタイルが見つかりませんでした。基準日をずらして再検索してください。`;
-                verifiedNisarDates = [];
-                return;
-            }
-
-            // 新しい順に最大10日分を保持（ASF時刻があれば併記）
-            verifiedNisarDates = validDates
-                .sort((a, b) => b.localeCompare(a))
-                .slice(0, TARGET_VALID_COUNT)
-                .map(utcDate => {
-                    const info = asfTimeMap.get(utcDate) || null;
-                    return {
-                        utcDate,
-                        ms: info ? info.ms : new Date(`${utcDate}T12:00:00Z`).getTime(),
-                        jstLabel: info ? info.jstLabel : "",
-                        todLabel: info ? info.todLabel : ""
-                    };
-                });
-
-            // 基準日に最も近い表示可能日を自動選択
-            const baseMs = new Date(`${baseStr}T12:00:00+09:00`).getTime();
-            let closest = verifiedNisarDates[0];
-            let bestDiff = Infinity;
-            for (const item of verifiedNisarDates) {
-                const diff = Math.abs(item.ms - baseMs);
-                if (diff < bestDiff) {
-                    bestDiff = diff;
-                    closest = item;
-                }
-            }
-
-            renderVerifiedNisarChips(closest ? closest.utcDate : verifiedNisarDates[0].utcDate);
-            if (closest) {
-                applyNasaDate(closest.utcDate);
-            }
-        } catch (e) {
-            console.error(e);
-            box.innerHTML = `⚠️ NISAR観測日の検索に失敗しました（${e.message}）。`;
-        } finally {
-            btn.disabled = false;
-            btn.innerText = "🔍 観測日";
-        }
-    }
-
-    function renderVerifiedNisarChips(activeDateStr) {
-        const box = document.getElementById('nasaDatesBox');
-        let html = `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-            <strong style="color:#0b3d91;">✅ 表示可能なNISAR(GCOV)観測日（${verifiedNisarDates.length}日）</strong>
-            <span style="cursor:pointer; color:#888; font-weight:bold; padding:0 4px;" onclick="document.getElementById('nasaDatesBox').style.display='none'">✕</span>
-        </div>`;
-        verifiedNisarDates.forEach(item => {
-            const selClass = (item.utcDate === activeDateStr) ? " selected" : "";
-            const label = item.jstLabel ? `${item.utcDate} [${item.jstLabel}(${item.todLabel})]` : item.utcDate;
-            html += `<span class="obs-chip${selClass}" onclick="applyNasaDate('${item.utcDate}')">${label}</span>`;
-        });
-        html += `<div style="font-size:10.5px; color:#666; margin-top:3px;">※タイル全体で実表示を確認済み。選択すると最適な過去観測日が自動で「比較前」に入ります</div>`;
-        box.innerHTML = html;
-        box.style.display = 'block';
-    }
-
-    function applyNasaDate(utcDateStr) {
-        const nasaDateEl = document.getElementById('nasaDateInput');
-        const nasaCmpEl = document.getElementById('nasaCompareDateInput');
-        nasaDateEl.value = utcDateStr;
-        nasaDateEl.dataset.userEdited = "1";
-
-        // 検証済みリストから最適な過去観測日（12日前同一時間帯 → 12日前 → 同一時間帯過去 → 直前の検証済み過去日）を自動セット
-        const selectedItem = verifiedNisarDates.find(d => d.utcDate === utcDateStr);
-        let autoCompareDate = addDaysToDateStr(utcDateStr, -12);
-        if (selectedItem && verifiedNisarDates.length > 1) {
-            const MS_DAY = 86400000;
-            let match = verifiedNisarDates.find(d => {
-                const diffDays = (selectedItem.ms - d.ms) / MS_DAY;
-                return diffDays >= 10 && diffDays <= 14 && selectedItem.todLabel && d.todLabel === selectedItem.todLabel;
-            });
-            if (!match) {
-                match = verifiedNisarDates.find(d => {
-                    const diffDays = (selectedItem.ms - d.ms) / MS_DAY;
-                    return diffDays >= 10 && diffDays <= 14;
-                });
-            }
-            if (!match && selectedItem.todLabel) {
-                match = verifiedNisarDates.find(d => d.utcDate < selectedItem.utcDate && d.todLabel === selectedItem.todLabel);
-            }
-            if (!match) {
-                match = verifiedNisarDates.find(d => d.utcDate < selectedItem.utcDate);
-            }
-            if (match) autoCompareDate = match.utcDate;
-        }
-        nasaCmpEl.value = autoCompareDate;
-
-        if (verifiedNisarDates.length > 0 && document.getElementById('nasaDatesBox').style.display !== 'none') {
-            renderVerifiedNisarChips(utcDateStr);
-        }
-
-        clearNasaDiffMode();
-        updateNasaLayer();
-    }
-
-    // ==========================================
-    // 以下、Sentinel-1 浸水判定・リファイン処理（v3.5完全継承）
+    // Sentinel-1 浸水判定・リファイン処理
     // ==========================================
     let floodLayer = null;
     let hasLoadedFloodTiles = false;
     let lastDisplayMode = 'flood';
     let refinedOverlay = null;
     let isShowingRefined = false;
+    let lastRefinedCanvas = null;
+    let lastRefinedBounds = null;
     let lastTimeRange = "";
     let lastB64Evalscript = "";
 
@@ -1503,9 +770,13 @@
     function updateRefineButtonState() {
         const btnFloodRefine = document.getElementById('btnFloodRefine');
         const btnMountainRefine = document.getElementById('btnRefine');
+        const btn3dArea = document.getElementById('btn3dArea');
         const sens = getSelectedSensitivity();
         const isValidZoom = map.getZoom() >= MIN_ANALYZE_ZOOM;
         const isFloodModeLoaded = hasLoadedFloodTiles && lastDisplayMode === 'flood';
+
+        // 3D表示は判定済みなら浸水判定・RGB変化のどちらでも有効
+        btn3dArea.disabled = !(hasLoadedFloodTiles && isValidZoom);
 
         if (!isFloodModeLoaded || !isValidZoom) {
             btnFloodRefine.disabled = true;
@@ -1530,6 +801,8 @@
             refinedOverlay = null;
         }
         isShowingRefined = false;
+        lastRefinedCanvas = null;
+        lastRefinedBounds = null;
         document.getElementById('btnResetRefine').style.display = 'none';
         document.getElementById('aiRefinePanel').style.display = 'none';
     }
@@ -1540,6 +813,7 @@
             btn.disabled = true;
             btn.innerText = "🔍 ズーム必須";
             hasLoadedFloodTiles = false;
+            cancel3dAreaSelector();
             updateRefineButtonState();
             clearRefinedState();
             if (floodLayer) {
@@ -1563,6 +837,7 @@
             alert("範囲が広すぎます。もう少しズームインしてから判定してください。");
             return;
         }
+        cancel3dAreaSelector();
         clearRefinedState();
         if (floodLayer) map.removeLayer(floodLayer);
         hasLoadedFloodTiles = false;
@@ -1767,10 +1042,6 @@ function evaluatePixel(samples, scenes) {
         });
         
         updateObservationDate(map.getBounds(), targetEndDate, timeRangeStart);
-
-        if (isDualMode && gibsLayersLoaded && !isNasaDiffMode) {
-            updateNasaLayer();
-        }
     }
 
     // ==========================================
@@ -1988,6 +1259,7 @@ function evaluatePixel(samples, scenes) {
             const w = Math.round(mapSize.x);
             const h = Math.round(mapSize.y);
             const totalPx = w * h;
+            const currentBounds = map.getBounds();
 
             const [rawFloodCanvas, terrain] = await Promise.all([
                 captureFloodCanvas(w, h),
@@ -2122,9 +1394,12 @@ function evaluatePixel(samples, scenes) {
             }
 
             const refinedCanvas = renderTypedClustersToCanvas(survivingClusters, w, h);
+            lastRefinedCanvas = refinedCanvas;
+            lastRefinedBounds = currentBounds;
+
             const refinedDataUrl = refinedCanvas.toDataURL('image/png');
             if (refinedOverlay) map.removeLayer(refinedOverlay);
-            refinedOverlay = L.imageOverlay(refinedDataUrl, map.getBounds(), { zIndex: 12, interactive: false }).addTo(map);
+            refinedOverlay = L.imageOverlay(refinedDataUrl, currentBounds, { zIndex: 12, interactive: false }).addTo(map);
             
             if (floodLayer && map.hasLayer(floodLayer)) map.removeLayer(floodLayer);
             isShowingRefined = true;
@@ -2175,6 +1450,7 @@ function evaluatePixel(samples, scenes) {
             const w = Math.round(mapSize.x);
             const h = Math.round(mapSize.y);
             const totalPx = w * h;
+            const currentBounds = map.getBounds();
 
             const isHighSens = getSelectedSensitivity() === 'high';
             const minRedArea = isHighSens ? 95 : 55;
@@ -2274,9 +1550,12 @@ function evaluatePixel(samples, scenes) {
             }
 
             const refinedCanvas = renderTypedClustersToCanvas(survivingClusters, w, h);
+            lastRefinedCanvas = refinedCanvas;
+            lastRefinedBounds = currentBounds;
+
             const refinedDataUrl = refinedCanvas.toDataURL('image/png');
             if (refinedOverlay) map.removeLayer(refinedOverlay);
-            refinedOverlay = L.imageOverlay(refinedDataUrl, map.getBounds(), { zIndex: 12, interactive: false }).addTo(map);
+            refinedOverlay = L.imageOverlay(refinedDataUrl, currentBounds, { zIndex: 12, interactive: false }).addTo(map);
             
             if (floodLayer && map.hasLayer(floodLayer)) map.removeLayer(floodLayer);
             isShowingRefined = true;
@@ -2325,6 +1604,786 @@ function evaluatePixel(samples, scenes) {
         }
     }
 
+    // ==========================================
+    // ★v3.7 新機能: 区域限定 3D地形表示（範囲選択UI ＋ Three.js + GSI DEM）
+    // ==========================================
+    let isSelecting3dArea = false;
+    let selectRectLayer = null;
+    let selectHandles = {};
+    let selectBounds = null;
+
+    function toggle3dAreaSelector() {
+        if (!hasLoadedFloodTiles) {
+            alert("先に「🌊 判定」を実行してください。");
+            return;
+        }
+        if (isSelecting3dArea) {
+            cancel3dAreaSelector();
+        } else {
+            start3dAreaSelector();
+        }
+    }
+
+    function start3dAreaSelector() {
+        cancel3dAreaSelector();
+        isSelecting3dArea = true;
+
+        const btn = document.getElementById('btn3dArea');
+        btn.classList.add('active');
+        btn.innerText = "✕ 範囲選択中";
+
+        // 現在の表示画面の中央55%を初期選択枠に設定
+        const b = map.getBounds();
+        const latSpan = b.getNorth() - b.getSouth();
+        const lngSpan = b.getEast() - b.getWest();
+        const padLat = latSpan * 0.225;
+        const padLng = lngSpan * 0.225;
+
+        selectBounds = L.latLngBounds(
+            [b.getSouth() + padLat, b.getWest() + padLng],
+            [b.getNorth() - padLat, b.getEast() - padLng]
+        );
+
+        selectRectLayer = L.rectangle(selectBounds, {
+            color: '#ef4444',
+            weight: 2.5,
+            dashArray: '6, 4',
+            fillColor: '#14b8a6',
+            fillOpacity: 0.14,
+            interactive: false
+        }).addTo(map);
+
+        const handleIcon = L.divIcon({
+            className: 'area-handle-icon',
+            iconSize: [16, 16],
+            iconAnchor: [8, 8]
+        });
+
+        const corners = ['nw', 'ne', 'se', 'sw'];
+        const getCornerLatLng = (c) => {
+            if (c === 'nw') return selectBounds.getNorthWest();
+            if (c === 'ne') return selectBounds.getNorthEast();
+            if (c === 'se') return selectBounds.getSouthEast();
+            return selectBounds.getSouthWest();
+        };
+
+        corners.forEach(c => {
+            const m = L.marker(getCornerLatLng(c), {
+                icon: handleIcon,
+                draggable: true,
+                zIndexOffset: 2000
+            }).addTo(map);
+
+            m.on('drag', (e) => {
+                const pos = e.target.getLatLng();
+                let n = selectBounds.getNorth();
+                let s = selectBounds.getSouth();
+                let eLng = selectBounds.getEast();
+                let wLng = selectBounds.getWest();
+
+                if (c.includes('n')) n = pos.lat;
+                if (c.includes('s')) s = pos.lat;
+                if (c.includes('e')) eLng = pos.lng;
+                if (c.includes('w')) wLng = pos.lng;
+
+                const minLat = Math.min(n, s);
+                const maxLat = Math.max(n, s);
+                const minLng = Math.min(eLng, wLng);
+                const maxLng = Math.max(eLng, wLng);
+
+                // 極小潰れ防止
+                if ((maxLat - minLat) < 0.0008 || (maxLng - minLng) < 0.0008) return;
+
+                selectBounds = L.latLngBounds([minLat, minLng], [maxLat, maxLng]);
+                selectRectLayer.setBounds(selectBounds);
+
+                // 他3隅のハンドル位置も同期
+                if (c !== 'nw') selectHandles.nw.setLatLng(selectBounds.getNorthWest());
+                if (c !== 'ne') selectHandles.ne.setLatLng(selectBounds.getNorthEast());
+                if (c !== 'se') selectHandles.se.setLatLng(selectBounds.getSouthEast());
+                if (c !== 'sw') selectHandles.sw.setLatLng(selectBounds.getSouthWest());
+
+                updateAreaSizeLabel();
+            });
+            selectHandles[c] = m;
+        });
+
+        updateAreaSizeLabel();
+        document.getElementById('areaSelectBar').classList.add('show');
+    }
+
+    function updateAreaSizeLabel() {
+        if (!selectBounds) return;
+        const cLat = selectBounds.getCenter().lat;
+        const wKm = (selectBounds.getEast() - selectBounds.getWest()) * 111.32 * Math.cos(cLat * Math.PI / 180);
+        const hKm = (selectBounds.getNorth() - selectBounds.getSouth()) * 110.54;
+        document.getElementById('areaSizeText').innerText = `約 ${wKm.toFixed(2)} km × ${hKm.toFixed(2)} km`;
+    }
+
+    function cancel3dAreaSelector() {
+        isSelecting3dArea = false;
+        if (selectRectLayer) {
+            map.removeLayer(selectRectLayer);
+            selectRectLayer = null;
+        }
+        Object.values(selectHandles).forEach(m => map.removeLayer(m));
+        selectHandles = {};
+        document.getElementById('areaSelectBar').classList.remove('show');
+        const btn = document.getElementById('btn3dArea');
+        if (btn) {
+            btn.classList.remove('active');
+            btn.innerText = "🏔️ 区域3D";
+        }
+    }
+
+    // --- 3Dビューア内部状態 ---
+    let v3dRenderer = null;
+    let v3dScene = null;
+    let v3dCamera = null;
+    let v3dTerrainMesh = null;
+    let v3dTexture = null;
+    let v3dAnimId = null;
+    let v3dBounds = null;
+    let v3dBaseCanvas = null;
+    let v3dOverlayCanvas = null;
+    let v3dMergedCanvas = null;
+    let v3dTexW = 1024;
+    let v3dTexH = 1024;
+    let v3dUnitScale = 1;
+    let v3dMinEle = 0;
+    let v3dMaxEle = 0;
+    let v3dWidthMeters = 0;
+    let v3dHeightMeters = 0;
+    let v3dCamState = { theta: 0, phi: Math.PI / 3.1, radius: 118, target: null };
+    let v3dControlsBound = false;
+
+    function detectCurrentBaseType() {
+        if (map.hasLayer(photo)) return 'photo';
+        if (map.hasLayer(std)) return 'std';
+        return 'pale';
+    }
+
+    async function launch3dFromSelection() {
+        if (!selectBounds) return;
+        const targetBounds = L.latLngBounds(selectBounds.getSouthWest(), selectBounds.getNorthEast());
+
+        // 広大すぎる選択（例：30km超）への警告
+        const cLat = targetBounds.getCenter().lat;
+        const wKm = (targetBounds.getEast() - targetBounds.getWest()) * 111.32 * Math.cos(cLat * Math.PI / 180);
+        const hKm = (targetBounds.getNorth() - targetBounds.getSouth()) * 110.54;
+        if (wKm > 35 || hKm > 35) {
+            if (!confirm(`選択範囲が広め（約 ${wKm.toFixed(1)}×${hKm.toFixed(1)} km）です。少しズームインした区域の方が立体感が出ますが、このまま3D化しますか？`)) {
+                return;
+            }
+        }
+
+        cancel3dAreaSelector();
+        v3dBounds = targetBounds;
+
+        const baseType = detectCurrentBaseType();
+        document.getElementById('v3dBaseSelect').value = baseType;
+        document.getElementById('v3dExagRange').value = "1.5";
+        document.getElementById('v3dExagVal').innerText = "1.5x";
+        document.getElementById('v3dOverlayRange').value = "0.95";
+        document.getElementById('v3dOverlayVal').innerText = "95%";
+
+        const modal = document.getElementById('viewer3dModal');
+        modal.classList.add('show');
+        show3dLoading("⏳ 国土地理院の標高データと判定画像を3D構築中...");
+
+        try {
+            await build3dScene(targetBounds, baseType);
+        } catch (err) {
+            console.error(err);
+            alert("3D地形の構築に失敗しました。\n詳細: " + err.message);
+            close3dViewer();
+        } finally {
+            hide3dLoading();
+        }
+    }
+
+    function show3dLoading(msg) {
+        document.getElementById('viewer3dLoadingMsg').innerText = msg;
+        document.getElementById('viewer3dLoading').style.display = 'flex';
+    }
+    function hide3dLoading() {
+        document.getElementById('viewer3dLoading').style.display = 'none';
+    }
+
+    // 指定boundsに収まる適切なズームレベル（最大タイル数制限付き）を計算
+    function chooseOptimalZoomForBounds(bounds, maxZoom, minZoom, maxTiles) {
+        let z = maxZoom;
+        while (z > minZoom) {
+            const tl = map.project(bounds.getNorthWest(), z);
+            const br = map.project(bounds.getSouthEast(), z);
+            const nx = Math.floor(br.x / 256) - Math.floor(tl.x / 256) + 1;
+            const ny = Math.floor(br.y / 256) - Math.floor(tl.y / 256) + 1;
+            if (nx * ny <= maxTiles) break;
+            z--;
+        }
+        return z;
+    }
+
+    // 指定区域の地理院ベースマップCanvasを生成
+    async function buildBaseMapCanvasForBounds(bounds, outW, outH, mapType) {
+        const z = chooseOptimalZoomForBounds(bounds, 17, 11, 36);
+        const tl = map.project(bounds.getNorthWest(), z);
+        const br = map.project(bounds.getSouthEast(), z);
+        const minX = Math.floor(tl.x / 256);
+        const maxX = Math.floor(br.x / 256);
+        const minY = Math.floor(tl.y / 256);
+        const maxY = Math.floor(br.y / 256);
+
+        const tmp = document.createElement('canvas');
+        tmp.width = (maxX - minX + 1) * 256;
+        tmp.height = (maxY - minY + 1) * 256;
+        const tctx = tmp.getContext('2d');
+        tctx.fillStyle = '#e2e8f0';
+        tctx.fillRect(0, 0, tmp.width, tmp.height);
+
+        const getUrl = (tx, ty) => {
+            if (mapType === 'photo') return `https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/${z}/${tx}/${ty}.jpg`;
+            if (mapType === 'std') return `https://cyberjapandata.gsi.go.jp/xyz/std/${z}/${tx}/${ty}.png`;
+            return `https://cyberjapandata.gsi.go.jp/xyz/pale/${z}/${tx}/${ty}.png`;
+        };
+
+        const tasks = [];
+        for (let tx = minX; tx <= maxX; tx++) {
+            for (let ty = minY; ty <= maxY; ty++) {
+                tasks.push(new Promise((resolve) => {
+                    const img = new Image();
+                    img.crossOrigin = 'anonymous';
+                    img.onload = () => {
+                        tctx.drawImage(img, (tx - minX) * 256, (ty - minY) * 256, 256, 256);
+                        resolve();
+                    };
+                    img.onerror = () => resolve();
+                    img.src = getUrl(tx, ty);
+                }));
+            }
+        }
+        await Promise.all(tasks);
+
+        const sx = tl.x - minX * 256;
+        const sy = tl.y - minY * 256;
+        const sw = br.x - tl.x;
+        const sh = br.y - tl.y;
+
+        const out = document.createElement('canvas');
+        out.width = outW;
+        out.height = outH;
+        const octx = out.getContext('2d');
+        octx.drawImage(tmp, sx, sy, sw, sh, 0, 0, outW, outH);
+        return out;
+    }
+
+    // 指定区域の判定結果オーバーレイCanvasを生成（リファイン表示中ならリファイン画像を精密クロップ、通常時はWMSからEPSG:3857で直接取得）
+    async function buildOverlayCanvasForBounds(bounds, outW, outH) {
+        const out = document.createElement('canvas');
+        out.width = outW;
+        out.height = outH;
+        const ctx = out.getContext('2d');
+
+        if (isShowingRefined && lastRefinedCanvas && lastRefinedBounds) {
+            const refZ = 15;
+            const rTL = map.project(lastRefinedBounds.getNorthWest(), refZ);
+            const rBR = map.project(lastRefinedBounds.getSouthEast(), refZ);
+            const sTL = map.project(bounds.getNorthWest(), refZ);
+            const sBR = map.project(bounds.getSouthEast(), refZ);
+
+            const rSpanX = rBR.x - rTL.x;
+            const rSpanY = rBR.y - rTL.y;
+
+            const sx = ((sTL.x - rTL.x) / rSpanX) * lastRefinedCanvas.width;
+            const sy = ((sTL.y - rTL.y) / rSpanY) * lastRefinedCanvas.height;
+            const sw = ((sBR.x - sTL.x) / rSpanX) * lastRefinedCanvas.width;
+            const sh = ((sBR.y - sTL.y) / rSpanY) * lastRefinedCanvas.height;
+
+            ctx.drawImage(lastRefinedCanvas, sx, sy, sw, sh, 0, 0, outW, outH);
+            return out;
+        }
+
+        if (lastTimeRange && lastB64Evalscript) {
+            // Webメルカトル（EPSG:3857）で直接WMS取得することで地理院タイル・DEMと完全に位置一致させる
+            const sw3857 = L.CRS.EPSG3857.project(bounds.getSouthWest());
+            const ne3857 = L.CRS.EPSG3857.project(bounds.getNorthEast());
+            const bbox3857 = `${sw3857.x},${sw3857.y},${ne3857.x},${ne3857.y}`;
+            const wmsUrl3857 = `https://sh.dataspace.copernicus.eu/ogc/wms/${INSTANCE_ID}?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=SAR-CHANGE&FORMAT=image/png&TRANSPARENT=true&CRS=EPSG:3857&BBOX=${bbox3857}&WIDTH=${outW}&HEIGHT=${outH}&TIME=${encodeURIComponent(lastTimeRange)}&EVALSCRIPT=${encodeURIComponent(lastB64Evalscript)}`;
+
+            try {
+                const resp = await fetch(wmsUrl3857);
+                if (!resp.ok) throw new Error("3857 WMS error");
+                const blob = await resp.blob();
+                const bmp = await createImageBitmap(blob);
+                ctx.drawImage(bmp, 0, 0, outW, outH);
+                return out;
+            } catch (e) {
+                // フォールバック: EPSG:4326
+                const bbox4326 = `${bounds.getSouth()},${bounds.getWest()},${bounds.getNorth()},${bounds.getEast()}`;
+                const wmsUrl4326 = `https://sh.dataspace.copernicus.eu/ogc/wms/${INSTANCE_ID}?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=SAR-CHANGE&FORMAT=image/png&TRANSPARENT=true&CRS=EPSG:4326&BBOX=${bbox4326}&WIDTH=${outW}&HEIGHT=${outH}&TIME=${encodeURIComponent(lastTimeRange)}&EVALSCRIPT=${encodeURIComponent(lastB64Evalscript)}`;
+                const resp2 = await fetch(wmsUrl4326);
+                if (resp2.ok) {
+                    const blob2 = await resp2.blob();
+                    const bmp2 = await createImageBitmap(blob2);
+                    ctx.drawImage(bmp2, 0, 0, outW, outH);
+                }
+            }
+        }
+        return out;
+    }
+
+    // 指定区域の国土地理院DEMから標高グリッドを生成
+    async function buildElevationGridForBounds(bounds, segX, segY) {
+        const demZ = chooseOptimalZoomForBounds(bounds, 14, 10, 36);
+        const tl = map.project(bounds.getNorthWest(), demZ);
+        const br = map.project(bounds.getSouthEast(), demZ);
+        const minX = Math.floor(tl.x / 256);
+        const maxX = Math.floor(br.x / 256);
+        const minY = Math.floor(tl.y / 256);
+        const maxY = Math.floor(br.y / 256);
+
+        const demW = (maxX - minX + 1) * 256;
+        const demH = (maxY - minY + 1) * 256;
+        const cv = document.createElement('canvas');
+        cv.width = demW;
+        cv.height = demH;
+        const ctx = cv.getContext('2d', { willReadFrequently: true });
+
+        const tasks = [];
+        for (let tx = minX; tx <= maxX; tx++) {
+            for (let ty = minY; ty <= maxY; ty++) {
+                tasks.push(new Promise((resolve) => {
+                    const img = new Image();
+                    img.crossOrigin = 'anonymous';
+                    img.onload = () => {
+                        ctx.drawImage(img, (tx - minX) * 256, (ty - minY) * 256, 256, 256);
+                        resolve();
+                    };
+                    img.onerror = () => resolve();
+                    img.src = `https://cyberjapandata.gsi.go.jp/xyz/dem_png/${demZ}/${tx}/${ty}.png`;
+                }));
+            }
+        }
+        await Promise.all(tasks);
+
+        const raw = ctx.getImageData(0, 0, demW, demH).data;
+        const cols = segX + 1;
+        const rows = segY + 1;
+        const grid = new Float32Array(cols * rows);
+        grid.fill(NaN);
+
+        const spanX = br.x - tl.x;
+        const spanY = br.y - tl.y;
+        const baseX = minX * 256;
+        const baseY = minY * 256;
+
+        let minEle = Infinity;
+        let maxEle = -Infinity;
+
+        for (let iy = 0; iy < rows; iy++) {
+            const py = tl.y + (iy / segY) * spanY;
+            const dy = Math.max(0, Math.min(demH - 1, Math.floor(py - baseY)));
+            for (let ix = 0; ix < cols; ix++) {
+                const px = tl.x + (ix / segX) * spanX;
+                const dx = Math.max(0, Math.min(demW - 1, Math.floor(px - baseX)));
+                const idx = (dy * demW + dx) * 4;
+                const r = raw[idx], g = raw[idx + 1], b = raw[idx + 2], a = raw[idx + 3];
+                if (a === 0 || (r === 128 && g === 0 && b === 0)) continue;
+                const v = (r << 16) + (g << 8) + b;
+                const ele = (v < 8388608) ? v * 0.01 : (v - 16777216) * 0.01;
+                grid[iy * cols + ix] = ele;
+                if (ele < minEle) minEle = ele;
+                if (ele > maxEle) maxEle = ele;
+            }
+        }
+
+        if (!isFinite(minEle)) { minEle = 0; maxEle = 0; }
+
+        // 欠損セル（海域等）を0または最小標高で補間
+        const fallbackEle = Math.min(0, minEle);
+        for (let i = 0; i < grid.length; i++) {
+            if (isNaN(grid[i])) grid[i] = fallbackEle;
+        }
+        if (fallbackEle < minEle) minEle = fallbackEle;
+
+        return { grid, minEle, maxEle };
+    }
+
+    function createNorthBadgeSprite() {
+        const cv = document.createElement('canvas');
+        cv.width = 128;
+        cv.height = 128;
+        const ctx = cv.getContext('2d');
+        ctx.fillStyle = 'rgba(220, 38, 38, 0.92)';
+        ctx.beginPath();
+        ctx.arc(64, 64, 52, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 6;
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 58px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('N', 64, 68);
+        const tex = new THREE.CanvasTexture(cv);
+        const mat = new THREE.SpriteMaterial({ map: tex, depthTest: false });
+        const sprite = new THREE.Sprite(mat);
+        sprite.scale.set(9, 9, 1);
+        return sprite;
+    }
+
+    function compose3dTexture() {
+        if (!v3dMergedCanvas || !v3dBaseCanvas || !v3dOverlayCanvas) return;
+        const ctx = v3dMergedCanvas.getContext('2d');
+        ctx.clearRect(0, 0, v3dTexW, v3dTexH);
+        ctx.globalAlpha = 1.0;
+        ctx.drawImage(v3dBaseCanvas, 0, 0, v3dTexW, v3dTexH);
+
+        const alpha = parseFloat(document.getElementById('v3dOverlayRange').value);
+        if (alpha > 0) {
+            ctx.globalAlpha = alpha;
+            ctx.drawImage(v3dOverlayCanvas, 0, 0, v3dTexW, v3dTexH);
+        }
+        ctx.globalAlpha = 1.0;
+
+        if (v3dTexture) {
+            v3dTexture.needsUpdate = true;
+        }
+    }
+
+    async function build3dScene(bounds, baseType) {
+        dispose3dResources();
+
+        const cLat = bounds.getCenter().lat;
+        v3dWidthMeters = (bounds.getEast() - bounds.getWest()) * 111320 * Math.cos(cLat * Math.PI / 180);
+        v3dHeightMeters = (bounds.getNorth() - bounds.getSouth()) * 110540;
+        const aspect = v3dWidthMeters / Math.max(v3dHeightMeters, 1);
+
+        if (aspect >= 1) {
+            v3dTexW = 1024;
+            v3dTexH = Math.max(256, Math.round(1024 / aspect));
+        } else {
+            v3dTexH = 1024;
+            v3dTexW = Math.max(256, Math.round(1024 * aspect));
+        }
+
+        const segX = 128;
+        const segY = 128;
+
+        const [baseCv, overlayCv, demRes] = await Promise.all([
+            buildBaseMapCanvasForBounds(bounds, v3dTexW, v3dTexH, baseType),
+            buildOverlayCanvasForBounds(bounds, v3dTexW, v3dTexH),
+            buildElevationGridForBounds(bounds, segX, segY)
+        ]);
+
+        v3dBaseCanvas = baseCv;
+        v3dOverlayCanvas = overlayCv;
+        v3dMergedCanvas = document.createElement('canvas');
+        v3dMergedCanvas.width = v3dTexW;
+        v3dMergedCanvas.height = v3dTexH;
+
+        v3dMinEle = demRes.minEle;
+        v3dMaxEle = demRes.maxEle;
+
+        const wrap = document.getElementById('viewer3dCanvasWrap');
+        const rw = wrap.clientWidth || window.innerWidth;
+        const rh = wrap.clientHeight || (window.innerHeight - 50);
+
+        v3dScene = new THREE.Scene();
+        v3dScene.background = new THREE.Color(0x0f172a);
+
+        v3dCamera = new THREE.PerspectiveCamera(45, rw / rh, 0.5, 1000);
+
+        v3dRenderer = new THREE.WebGLRenderer({ antialias: true });
+        v3dRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        v3dRenderer.setSize(rw, rh);
+        wrap.appendChild(v3dRenderer.domElement);
+
+        // 地図の色味を損なわず地形の凹凸を引き立てるライティング
+        const ambLight = new THREE.AmbientLight(0xffffff, 0.78);
+        v3dScene.add(ambLight);
+        const dirLight = new THREE.DirectionalLight(0xffffff, 0.42);
+        dirLight.position.set(80, 140, 60);
+        v3dScene.add(dirLight);
+
+        const maxMeters = Math.max(v3dWidthMeters, v3dHeightMeters, 1);
+        v3dUnitScale = 100.0 / maxMeters;
+        const planeW = v3dWidthMeters * v3dUnitScale;
+        const planeH = v3dHeightMeters * v3dUnitScale;
+
+        const geom = new THREE.PlaneGeometry(planeW, planeH, segX, segY);
+        const posAttr = geom.attributes.position;
+        const grid = demRes.grid;
+        let sumZ = 0;
+        for (let i = 0; i < posAttr.count; i++) {
+            const zVal = (grid[i] - v3dMinEle) * v3dUnitScale;
+            posAttr.setZ(i, zVal);
+            sumZ += zVal;
+        }
+        geom.computeVertexNormals();
+
+        v3dTexture = new THREE.CanvasTexture(v3dMergedCanvas);
+        v3dTexture.anisotropy = Math.min(8, v3dRenderer.capabilities.getMaxAnisotropy());
+        compose3dTexture();
+
+        const mat = new THREE.MeshLambertMaterial({
+            map: v3dTexture,
+            side: THREE.DoubleSide
+        });
+
+        v3dTerrainMesh = new THREE.Mesh(geom, mat);
+        v3dTerrainMesh.rotation.x = -Math.PI / 2;
+        const initExag = parseFloat(document.getElementById('v3dExagRange').value);
+        v3dTerrainMesh.scale.set(1, 1, initExag);
+        v3dScene.add(v3dTerrainMesh);
+
+        // 底面の台座枠と北マーク
+        const baseFrame = new THREE.LineLoop(
+            new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3(-planeW / 2, 0, -planeH / 2),
+                new THREE.Vector3(planeW / 2, 0, -planeH / 2),
+                new THREE.Vector3(planeW / 2, 0, planeH / 2),
+                new THREE.Vector3(-planeW / 2, 0, planeH / 2)
+            ]),
+            new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55 })
+        );
+        v3dScene.add(baseFrame);
+
+        const northSprite = createNorthBadgeSprite();
+        northSprite.position.set(0, 6, -planeH / 2 - 7);
+        v3dScene.add(northSprite);
+
+        const avgY = (sumZ / posAttr.count) * initExag;
+        v3dCamState = {
+            theta: 0,
+            phi: Math.PI / 3.1,
+            radius: 118,
+            target: new THREE.Vector3(0, avgY * 0.5, 0)
+        };
+        apply3dCameraTransform();
+
+        if (!v3dControlsBound) {
+            bind3dPointerControls(wrap);
+            window.addEventListener('resize', on3dResize);
+            v3dControlsBound = true;
+        }
+
+        const modeLabel = isShowingRefined
+            ? "リファイン済み判定"
+            : (lastDisplayMode === 'rgb' ? "RGB変化合成(図1風)" : "SAR浸水・変化判定");
+        const relief = v3dMaxEle - v3dMinEle;
+        document.getElementById('viewer3dHud').innerHTML = `
+            📐 範囲: <strong>${(v3dWidthMeters / 1000).toFixed(2)} km × ${(v3dHeightMeters / 1000).toFixed(2)} km</strong><br>
+            ⛰️ 標高: <strong>${v3dMinEle.toFixed(0)} m 〜 ${v3dMaxEle.toFixed(0)} m</strong>（比高 ${relief.toFixed(0)} m）<br>
+            🛰️ レイヤー: ${modeLabel}
+        `;
+
+        const animate = () => {
+            v3dAnimId = requestAnimationFrame(animate);
+            if (v3dRenderer && v3dScene && v3dCamera) {
+                v3dRenderer.render(v3dScene, v3dCamera);
+            }
+        };
+        animate();
+    }
+
+    function apply3dCameraTransform() {
+        if (!v3dCamera || !v3dCamState.target) return;
+        const { theta, phi, radius, target } = v3dCamState;
+        v3dCamera.position.set(
+            target.x + radius * Math.sin(phi) * Math.sin(theta),
+            target.y + radius * Math.cos(phi),
+            target.z + radius * Math.sin(phi) * Math.cos(theta)
+        );
+        v3dCamera.lookAt(target);
+    }
+
+    function reset3dCamera() {
+        if (!v3dCamState.target) return;
+        const exag = parseFloat(document.getElementById('v3dExagRange').value);
+        const midY = ((v3dMaxEle - v3dMinEle) * 0.25) * v3dUnitScale * exag;
+        v3dCamState.theta = 0;
+        v3dCamState.phi = Math.PI / 3.1;
+        v3dCamState.radius = 118;
+        v3dCamState.target.set(0, midY, 0);
+        apply3dCameraTransform();
+    }
+
+    function update3dExaggeration() {
+        const val = parseFloat(document.getElementById('v3dExagRange').value);
+        document.getElementById('v3dExagVal').innerText = `${val.toFixed(1)}x`;
+        if (v3dTerrainMesh) {
+            v3dTerrainMesh.scale.set(1, 1, val);
+        }
+    }
+
+    function update3dOverlayAlpha() {
+        const val = parseFloat(document.getElementById('v3dOverlayRange').value);
+        document.getElementById('v3dOverlayVal').innerText = `${Math.round(val * 100)}%`;
+        compose3dTexture();
+    }
+
+    async function change3dBaseMap() {
+        if (!v3dBounds) return;
+        const mapType = document.getElementById('v3dBaseSelect').value;
+        show3dLoading("⏳ 3D背景地図を切り替え中...");
+        try {
+            v3dBaseCanvas = await buildBaseMapCanvasForBounds(v3dBounds, v3dTexW, v3dTexH, mapType);
+            compose3dTexture();
+        } catch (e) {
+            console.error(e);
+            alert("背景地図の切替に失敗しました。");
+        } finally {
+            hide3dLoading();
+        }
+    }
+
+    function pan3dTarget(dxPx, dyPx) {
+        if (!v3dCamState.target) return;
+        const speed = v3dCamState.radius * 0.0014;
+        const sinT = Math.sin(v3dCamState.theta);
+        const cosT = Math.cos(v3dCamState.theta);
+        // 画面の右方向 = (cosT, 0, -sinT), 画面の下方向（手前） = (sinT, 0, cosT)
+        v3dCamState.target.x += (-dxPx * cosT - dyPx * sinT) * speed;
+        v3dCamState.target.z += (dxPx * sinT - dyPx * cosT) * speed;
+        apply3dCameraTransform();
+    }
+
+    function bind3dPointerControls(el) {
+        let isDragging = false;
+        let dragMode = 'rotate';
+        let prevX = 0, prevY = 0;
+
+        el.addEventListener('contextmenu', (e) => e.preventDefault());
+
+        el.addEventListener('mousedown', (e) => {
+            if (!v3dCamera) return;
+            isDragging = true;
+            dragMode = (e.button === 2 || e.shiftKey) ? 'pan' : 'rotate';
+            prevX = e.clientX;
+            prevY = e.clientY;
+        });
+        window.addEventListener('mousemove', (e) => {
+            if (!isDragging || !v3dCamera) return;
+            const dx = e.clientX - prevX;
+            const dy = e.clientY - prevY;
+            prevX = e.clientX;
+            prevY = e.clientY;
+
+            if (dragMode === 'rotate') {
+                v3dCamState.theta -= dx * 0.007;
+                v3dCamState.phi = Math.max(0.08, Math.min(Math.PI / 2 - 0.04, v3dCamState.phi - dy * 0.007));
+                apply3dCameraTransform();
+            } else {
+                pan3dTarget(dx, dy);
+            }
+        });
+        window.addEventListener('mouseup', () => { isDragging = false; });
+
+        el.addEventListener('wheel', (e) => {
+            if (!v3dCamera) return;
+            e.preventDefault();
+            const factor = e.deltaY > 0 ? 1.1 : 0.91;
+            v3dCamState.radius = Math.max(18, Math.min(280, v3dCamState.radius * factor));
+            apply3dCameraTransform();
+        }, { passive: false });
+
+        // スマホ向けタッチ操作（1本指：回転、2本指：ピンチズーム＆平行移動）
+        let touchMode = 'none';
+        let prevDist = 0;
+        let prevMidX = 0, prevMidY = 0;
+
+        el.addEventListener('touchstart', (e) => {
+            if (!v3dCamera) return;
+            if (e.touches.length === 1) {
+                touchMode = 'rotate';
+                prevX = e.touches[0].clientX;
+                prevY = e.touches[0].clientY;
+            } else if (e.touches.length === 2) {
+                touchMode = 'pinch';
+                const t0 = e.touches[0], t1 = e.touches[1];
+                prevDist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
+                prevMidX = (t0.clientX + t1.clientX) / 2;
+                prevMidY = (t0.clientY + t1.clientY) / 2;
+            }
+        }, { passive: false });
+
+        el.addEventListener('touchmove', (e) => {
+            if (!v3dCamera) return;
+            e.preventDefault();
+            if (touchMode === 'rotate' && e.touches.length === 1) {
+                const dx = e.touches[0].clientX - prevX;
+                const dy = e.touches[0].clientY - prevY;
+                prevX = e.touches[0].clientX;
+                prevY = e.touches[0].clientY;
+                v3dCamState.theta -= dx * 0.008;
+                v3dCamState.phi = Math.max(0.08, Math.min(Math.PI / 2 - 0.04, v3dCamState.phi - dy * 0.008));
+                apply3dCameraTransform();
+            } else if (touchMode === 'pinch' && e.touches.length === 2) {
+                const t0 = e.touches[0], t1 = e.touches[1];
+                const dist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
+                const midX = (t0.clientX + t1.clientX) / 2;
+                const midY = (t0.clientY + t1.clientY) / 2;
+                if (prevDist > 10 && dist > 10) {
+                    v3dCamState.radius = Math.max(18, Math.min(280, v3dCamState.radius * (prevDist / dist)));
+                }
+                pan3dTarget(midX - prevMidX, midY - prevMidY);
+                prevDist = dist;
+                prevMidX = midX;
+                prevMidY = midY;
+            }
+        }, { passive: false });
+
+        el.addEventListener('touchend', () => { touchMode = 'none'; });
+    }
+
+    function on3dResize() {
+        if (!v3dRenderer || !v3dCamera) return;
+        const wrap = document.getElementById('viewer3dCanvasWrap');
+        const rw = wrap.clientWidth;
+        const rh = wrap.clientHeight;
+        if (rw > 0 && rh > 0) {
+            v3dCamera.aspect = rw / rh;
+            v3dCamera.updateProjectionMatrix();
+            v3dRenderer.setSize(rw, rh);
+        }
+    }
+
+    function dispose3dResources() {
+        if (v3dAnimId) {
+            cancelAnimationFrame(v3dAnimId);
+            v3dAnimId = null;
+        }
+        if (v3dTerrainMesh) {
+            if (v3dTerrainMesh.geometry) v3dTerrainMesh.geometry.dispose();
+            if (v3dTerrainMesh.material) v3dTerrainMesh.material.dispose();
+            v3dTerrainMesh = null;
+        }
+        if (v3dTexture) {
+            v3dTexture.dispose();
+            v3dTexture = null;
+        }
+        if (v3dRenderer) {
+            v3dRenderer.dispose();
+            if (v3dRenderer.domElement && v3dRenderer.domElement.parentNode) {
+                v3dRenderer.domElement.parentNode.removeChild(v3dRenderer.domElement);
+            }
+            v3dRenderer = null;
+        }
+        v3dScene = null;
+        v3dCamera = null;
+    }
+
+    function close3dViewer() {
+        document.getElementById('viewer3dModal').classList.remove('show');
+        dispose3dResources();
+        setTimeout(() => map.invalidateSize(), 60);
+    }
+
+    // ==========================================
+    // SAR観測日時・雨量取得・Gemini地名検索
+    // ==========================================
     async function updateObservationDate(bounds, targetEndDate, timeRangeStart) {
         if (!bounds) return;
         document.getElementById('obsDateDisplay').innerText = `🛰️ SAR観測日時: 取得中...`;
@@ -2424,9 +2483,6 @@ function evaluatePixel(samples, scenes) {
         }
     }
 
-    // ==========================================
-    // Gemini API 呼び出し共通基盤 (地名検索用: Hydrogen優先・思考LOW固定)
-    // ==========================================
     const MODEL_CANDIDATES = ["gemini-4-hydrogen", "gemini-3.8-flash"];
 
     async function fetchWithTimeout(url, options, timeoutMs = 40000) {
