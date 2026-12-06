@@ -229,7 +229,7 @@
             font-size: 11.5px;
         }
 
-        /* ★v3.7: 3D区域選択バー */
+        /* 3D区域選択バー */
         #areaSelectBar {
             display: none;
             position: absolute;
@@ -266,7 +266,7 @@
             background: #fecaca;
         }
 
-        /* ★v3.7: 3D地形ビューアモーダル */
+        /* 3D地形ビューアモーダル */
         #viewer3dModal {
             display: none;
             position: fixed;
@@ -284,7 +284,7 @@
             padding: 8px 12px;
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
             flex-wrap: wrap;
             border-bottom: 1px solid #334155;
             font-size: 12px;
@@ -425,7 +425,7 @@
 <button id="btnShowUi" onclick="toggleUiCollapse()">⚙️ メニュー表示</button>
 
 <div id="controls">
-    <span class="app-title">浸水地図 v3.7</span>
+    <span class="app-title">浸水地図 v3.8</span>
 
     <select id="prefSelect" onchange="changePref()">
         <option value="43.064,141.347">北海道</option>
@@ -510,7 +510,6 @@
     <button id="btnRefine" onclick="refineForMountain()" disabled title="平地・緩斜面を除外し、山地・谷部の変化シグナルを抽出します（感度「中」「高」で有効）">⛰️ 山地リファイン</button>
     <button id="btnResetRefine" onclick="toggleRefineView()">↩️ 元に戻す</button>
 
-    <!-- ★v3.7: 区域限定3D表示ボタン -->
     <button id="btn3dArea" onclick="toggle3dAreaSelector()" disabled title="判定後の地図から区域を限定して3D地形表示します">🏔️ 区域3D</button>
     <button id="btnHideUi" onclick="toggleUiCollapse()" title="操作バーを折りたたんで地図を広く表示します">▲ 隠す</button>
 </div>
@@ -518,7 +517,7 @@
 <div id="map">
     <div class="crosshair"></div>
 
-    <!-- ★v3.7: 3D区域選択フローティングバー -->
+    <!-- 3D区域選択フローティングバー -->
     <div id="areaSelectBar">
         <span>📐 四隅の●を動かして3D範囲を指定: <strong id="areaSizeText">-</strong></span>
         <button style="background:#14b8a6; color:#042f2e;" onclick="launch3dFromSelection()">✅ この区域を3D化</button>
@@ -540,7 +539,7 @@
     </div>
 </div>
 
-<!-- ★v3.7: 区域限定3D地形ビューアモーダル -->
+<!-- 区域限定3D地形ビューアモーダル -->
 <div id="viewer3dModal">
     <div id="viewer3dToolbar">
         <span class="v3d-title">🏔️ 区域3D地形ビューア</span>
@@ -567,6 +566,8 @@
         </div>
 
         <button style="background:#0284c7;" onclick="reset3dCamera()">🧭 視点リセット</button>
+        <!-- ★v3.8: 3DビューアPNG保存ボタン -->
+        <button style="background:#10b981;" onclick="save3dScreenshot()" title="現在の3D表示を標高・観測情報付きPNG画像として保存します">📷 画像保存</button>
         <button style="background:#ef4444; margin-left:auto;" onclick="close3dViewer()">✕ 2D地図へ戻る</button>
     </div>
 
@@ -775,7 +776,6 @@
         const isValidZoom = map.getZoom() >= MIN_ANALYZE_ZOOM;
         const isFloodModeLoaded = hasLoadedFloodTiles && lastDisplayMode === 'flood';
 
-        // 3D表示は判定済みなら浸水判定・RGB変化のどちらでも有効
         btn3dArea.disabled = !(hasLoadedFloodTiles && isValidZoom);
 
         if (!isFloodModeLoaded || !isValidZoom) {
@@ -1605,7 +1605,7 @@ function evaluatePixel(samples, scenes) {
     }
 
     // ==========================================
-    // ★v3.7 新機能: 区域限定 3D地形表示（範囲選択UI ＋ Three.js + GSI DEM）
+    // ★v3.8: 区域限定 3D地形表示（底面浮き修正 ＆ キャプション付きPNG保存）
     // ==========================================
     let isSelecting3dArea = false;
     let selectRectLayer = null;
@@ -1632,7 +1632,6 @@ function evaluatePixel(samples, scenes) {
         btn.classList.add('active');
         btn.innerText = "✕ 範囲選択中";
 
-        // 現在の表示画面の中央55%を初期選択枠に設定
         const b = map.getBounds();
         const latSpan = b.getNorth() - b.getSouth();
         const lngSpan = b.getEast() - b.getWest();
@@ -1691,13 +1690,11 @@ function evaluatePixel(samples, scenes) {
                 const minLng = Math.min(eLng, wLng);
                 const maxLng = Math.max(eLng, wLng);
 
-                // 極小潰れ防止
                 if ((maxLat - minLat) < 0.0008 || (maxLng - minLng) < 0.0008) return;
 
                 selectBounds = L.latLngBounds([minLat, minLng], [maxLat, maxLng]);
                 selectRectLayer.setBounds(selectBounds);
 
-                // 他3隅のハンドル位置も同期
                 if (c !== 'nw') selectHandles.nw.setLatLng(selectBounds.getNorthWest());
                 if (c !== 'ne') selectHandles.ne.setLatLng(selectBounds.getNorthEast());
                 if (c !== 'se') selectHandles.se.setLatLng(selectBounds.getSouthEast());
@@ -1752,8 +1749,10 @@ function evaluatePixel(samples, scenes) {
     let v3dUnitScale = 1;
     let v3dMinEle = 0;
     let v3dMaxEle = 0;
+    let v3dAvgRelZ = 0;
     let v3dWidthMeters = 0;
     let v3dHeightMeters = 0;
+    let v3dModeLabel = "";
     let v3dCamState = { theta: 0, phi: Math.PI / 3.1, radius: 118, target: null };
     let v3dControlsBound = false;
 
@@ -1767,7 +1766,6 @@ function evaluatePixel(samples, scenes) {
         if (!selectBounds) return;
         const targetBounds = L.latLngBounds(selectBounds.getSouthWest(), selectBounds.getNorthEast());
 
-        // 広大すぎる選択（例：30km超）への警告
         const cLat = targetBounds.getCenter().lat;
         const wKm = (targetBounds.getEast() - targetBounds.getWest()) * 111.32 * Math.cos(cLat * Math.PI / 180);
         const hKm = (targetBounds.getNorth() - targetBounds.getSouth()) * 110.54;
@@ -1810,7 +1808,6 @@ function evaluatePixel(samples, scenes) {
         document.getElementById('viewer3dLoading').style.display = 'none';
     }
 
-    // 指定boundsに収まる適切なズームレベル（最大タイル数制限付き）を計算
     function chooseOptimalZoomForBounds(bounds, maxZoom, minZoom, maxTiles) {
         let z = maxZoom;
         while (z > minZoom) {
@@ -1824,7 +1821,6 @@ function evaluatePixel(samples, scenes) {
         return z;
     }
 
-    // 指定区域の地理院ベースマップCanvasを生成
     async function buildBaseMapCanvasForBounds(bounds, outW, outH, mapType) {
         const z = chooseOptimalZoomForBounds(bounds, 17, 11, 36);
         const tl = map.project(bounds.getNorthWest(), z);
@@ -1877,7 +1873,6 @@ function evaluatePixel(samples, scenes) {
         return out;
     }
 
-    // 指定区域の判定結果オーバーレイCanvasを生成（リファイン表示中ならリファイン画像を精密クロップ、通常時はWMSからEPSG:3857で直接取得）
     async function buildOverlayCanvasForBounds(bounds, outW, outH) {
         const out = document.createElement('canvas');
         out.width = outW;
@@ -1904,7 +1899,6 @@ function evaluatePixel(samples, scenes) {
         }
 
         if (lastTimeRange && lastB64Evalscript) {
-            // Webメルカトル（EPSG:3857）で直接WMS取得することで地理院タイル・DEMと完全に位置一致させる
             const sw3857 = L.CRS.EPSG3857.project(bounds.getSouthWest());
             const ne3857 = L.CRS.EPSG3857.project(bounds.getNorthEast());
             const bbox3857 = `${sw3857.x},${sw3857.y},${ne3857.x},${ne3857.y}`;
@@ -1918,7 +1912,6 @@ function evaluatePixel(samples, scenes) {
                 ctx.drawImage(bmp, 0, 0, outW, outH);
                 return out;
             } catch (e) {
-                // フォールバック: EPSG:4326
                 const bbox4326 = `${bounds.getSouth()},${bounds.getWest()},${bounds.getNorth()},${bounds.getEast()}`;
                 const wmsUrl4326 = `https://sh.dataspace.copernicus.eu/ogc/wms/${INSTANCE_ID}?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=SAR-CHANGE&FORMAT=image/png&TRANSPARENT=true&CRS=EPSG:4326&BBOX=${bbox4326}&WIDTH=${outW}&HEIGHT=${outH}&TIME=${encodeURIComponent(lastTimeRange)}&EVALSCRIPT=${encodeURIComponent(lastB64Evalscript)}`;
                 const resp2 = await fetch(wmsUrl4326);
@@ -1932,7 +1925,7 @@ function evaluatePixel(samples, scenes) {
         return out;
     }
 
-    // 指定区域の国土地理院DEMから標高グリッドを生成
+    // ★v3.8修正: 欠損セルが無い山地で最低標高が0mに引きずられるバグを修正
     async function buildElevationGridForBounds(bounds, segX, segY) {
         const demZ = chooseOptimalZoomForBounds(bounds, 14, 10, 36);
         const tl = map.project(bounds.getNorthWest(), demZ);
@@ -1979,6 +1972,7 @@ function evaluatePixel(samples, scenes) {
 
         let minEle = Infinity;
         let maxEle = -Infinity;
+        let hasMissing = false;
 
         for (let iy = 0; iy < rows; iy++) {
             const py = tl.y + (iy / segY) * spanY;
@@ -1988,7 +1982,10 @@ function evaluatePixel(samples, scenes) {
                 const dx = Math.max(0, Math.min(demW - 1, Math.floor(px - baseX)));
                 const idx = (dy * demW + dx) * 4;
                 const r = raw[idx], g = raw[idx + 1], b = raw[idx + 2], a = raw[idx + 3];
-                if (a === 0 || (r === 128 && g === 0 && b === 0)) continue;
+                if (a === 0 || (r === 128 && g === 0 && b === 0)) {
+                    hasMissing = true;
+                    continue;
+                }
                 const v = (r << 16) + (g << 8) + b;
                 const ele = (v < 8388608) ? v * 0.01 : (v - 16777216) * 0.01;
                 grid[iy * cols + ix] = ele;
@@ -1999,12 +1996,35 @@ function evaluatePixel(samples, scenes) {
 
         if (!isFinite(minEle)) { minEle = 0; maxEle = 0; }
 
-        // 欠損セル（海域等）を0または最小標高で補間
-        const fallbackEle = Math.min(0, minEle);
-        for (let i = 0; i < grid.length; i++) {
-            if (isNaN(grid[i])) grid[i] = fallbackEle;
+        // 欠損セルがある場合のみ補間（内陸の微小欠損は周囲またはminEle、沿岸の海域は0m以下で補間）
+        if (hasMissing) {
+            // 近傍4方向からの簡易補間を2パス実行（河川・湖沼の細い欠損を自然に埋める）
+            for (let pass = 0; pass < 2; pass++) {
+                for (let iy = 0; iy < rows; iy++) {
+                    for (let ix = 0; ix < cols; ix++) {
+                        const i = iy * cols + ix;
+                        if (!isNaN(grid[i])) continue;
+                        let sum = 0, cnt = 0;
+                        if (ix > 0 && !isNaN(grid[i - 1])) { sum += grid[i - 1]; cnt++; }
+                        if (ix < cols - 1 && !isNaN(grid[i + 1])) { sum += grid[i + 1]; cnt++; }
+                        if (iy > 0 && !isNaN(grid[i - cols])) { sum += grid[i - cols]; cnt++; }
+                        if (iy < rows - 1 && !isNaN(grid[i + cols])) { sum += grid[i + cols]; cnt++; }
+                        if (cnt > 0) grid[i] = sum / cnt;
+                    }
+                }
+            }
+            const fallbackEle = (minEle <= 5.0) ? Math.min(0, minEle) : minEle;
+            let usedFallback = false;
+            for (let i = 0; i < grid.length; i++) {
+                if (isNaN(grid[i])) {
+                    grid[i] = fallbackEle;
+                    usedFallback = true;
+                }
+            }
+            if (usedFallback && fallbackEle < minEle) {
+                minEle = fallbackEle;
+            }
         }
-        if (fallbackEle < minEle) minEle = fallbackEle;
 
         return { grid, minEle, maxEle };
     }
@@ -2095,12 +2115,12 @@ function evaluatePixel(samples, scenes) {
 
         v3dCamera = new THREE.PerspectiveCamera(45, rw / rh, 0.5, 1000);
 
-        v3dRenderer = new THREE.WebGLRenderer({ antialias: true });
+        // ★v3.8: 画像保存対応のため preserveDrawingBuffer を有効化
+        v3dRenderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
         v3dRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         v3dRenderer.setSize(rw, rh);
         wrap.appendChild(v3dRenderer.domElement);
 
-        // 地図の色味を損なわず地形の凹凸を引き立てるライティング
         const ambLight = new THREE.AmbientLight(0xffffff, 0.78);
         v3dScene.add(ambLight);
         const dirLight = new THREE.DirectionalLight(0xffffff, 0.42);
@@ -2121,6 +2141,7 @@ function evaluatePixel(samples, scenes) {
             posAttr.setZ(i, zVal);
             sumZ += zVal;
         }
+        v3dAvgRelZ = sumZ / posAttr.count;
         geom.computeVertexNormals();
 
         v3dTexture = new THREE.CanvasTexture(v3dMergedCanvas);
@@ -2138,7 +2159,7 @@ function evaluatePixel(samples, scenes) {
         v3dTerrainMesh.scale.set(1, 1, initExag);
         v3dScene.add(v3dTerrainMesh);
 
-        // 底面の台座枠と北マーク
+        // 底面の台座枠（y=0で最低標高とピタリ接地）と北マーク
         const baseFrame = new THREE.LineLoop(
             new THREE.BufferGeometry().setFromPoints([
                 new THREE.Vector3(-planeW / 2, 0, -planeH / 2),
@@ -2154,12 +2175,11 @@ function evaluatePixel(samples, scenes) {
         northSprite.position.set(0, 6, -planeH / 2 - 7);
         v3dScene.add(northSprite);
 
-        const avgY = (sumZ / posAttr.count) * initExag;
         v3dCamState = {
             theta: 0,
             phi: Math.PI / 3.1,
             radius: 118,
-            target: new THREE.Vector3(0, avgY * 0.5, 0)
+            target: new THREE.Vector3(0, v3dAvgRelZ * initExag * 0.5, 0)
         };
         apply3dCameraTransform();
 
@@ -2169,14 +2189,14 @@ function evaluatePixel(samples, scenes) {
             v3dControlsBound = true;
         }
 
-        const modeLabel = isShowingRefined
+        v3dModeLabel = isShowingRefined
             ? "リファイン済み判定"
             : (lastDisplayMode === 'rgb' ? "RGB変化合成(図1風)" : "SAR浸水・変化判定");
         const relief = v3dMaxEle - v3dMinEle;
         document.getElementById('viewer3dHud').innerHTML = `
             📐 範囲: <strong>${(v3dWidthMeters / 1000).toFixed(2)} km × ${(v3dHeightMeters / 1000).toFixed(2)} km</strong><br>
             ⛰️ 標高: <strong>${v3dMinEle.toFixed(0)} m 〜 ${v3dMaxEle.toFixed(0)} m</strong>（比高 ${relief.toFixed(0)} m）<br>
-            🛰️ レイヤー: ${modeLabel}
+            🛰️ レイヤー: ${v3dModeLabel}
         `;
 
         const animate = () => {
@@ -2186,6 +2206,78 @@ function evaluatePixel(samples, scenes) {
             }
         };
         animate();
+    }
+
+    // ★v3.8新機能: 現在の3Dビューに情報キャプションを焼き込んでPNG保存
+    function save3dScreenshot() {
+        if (!v3dRenderer || !v3dScene || !v3dCamera) return;
+        try {
+            v3dRenderer.render(v3dScene, v3dCamera);
+            const srcCanvas = v3dRenderer.domElement;
+            const outCanvas = document.createElement('canvas');
+            outCanvas.width = srcCanvas.width;
+            outCanvas.height = srcCanvas.height;
+            const ctx = outCanvas.getContext('2d');
+
+            // 1. 3D描画本体を転写
+            ctx.drawImage(srcCanvas, 0, 0);
+
+            // 2. 左下に情報ボックス（範囲・標高・強調倍率・SAR観測日時）を焼き込み
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const pad = Math.round(14 * dpr);
+            const fontSize = Math.round(13 * dpr);
+            const lineH = Math.round(20 * dpr);
+            const exag = parseFloat(document.getElementById('v3dExagRange').value).toFixed(1);
+            const relief = (v3dMaxEle - v3dMinEle).toFixed(0);
+            const obsText = (document.getElementById('obsDateDisplay').innerText || "").replace(/^🛰️\s*/, "");
+
+            const lines = [
+                `範囲: ${(v3dWidthMeters / 1000).toFixed(2)} km × ${(v3dHeightMeters / 1000).toFixed(2)} km`,
+                `標高: ${v3dMinEle.toFixed(0)} m ～ ${v3dMaxEle.toFixed(0)} m（比高 ${relief} m / 高さ強調 ${exag}x）`,
+                `レイヤー: ${v3dModeLabel}`
+            ];
+            if (obsText && !obsText.includes("未取得")) {
+                lines.push(obsText);
+            }
+
+            ctx.font = `bold ${fontSize}px 'Helvetica Neue', Arial, 'Meiryo', sans-serif`;
+            let maxTextW = 0;
+            lines.forEach(t => {
+                const w = ctx.measureText(t).width;
+                if (w > maxTextW) maxTextW = w;
+            });
+
+            const boxW = maxTextW + pad * 2;
+            const boxH = lines.length * lineH + pad * 1.4;
+            const boxX = pad;
+            const boxY = outCanvas.height - boxH - pad;
+
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.80)';
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+            ctx.lineWidth = Math.max(1, dpr);
+            ctx.fillRect(boxX, boxY, boxW, boxH);
+            ctx.strokeRect(boxX, boxY, boxW, boxH);
+
+            ctx.fillStyle = '#f8fafc';
+            ctx.textBaseline = 'top';
+            lines.forEach((t, idx) => {
+                ctx.fillText(t, boxX + pad, boxY + pad * 0.7 + idx * lineH);
+            });
+
+            // 3. ダウンロード実行
+            const now = new Date();
+            const jst = new Date(now.getTime() + 9 * 60 * 60 * 1000);
+            const stamp = jst.toISOString().replace(/[-:T]/g, '').slice(0, 14);
+            const link = document.createElement('a');
+            link.download = `shinsui_3d_${stamp}.png`;
+            link.href = outCanvas.toDataURL('image/png');
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        } catch (err) {
+            console.error(err);
+            alert("画像の保存に失敗しました。\n詳細: " + err.message);
+        }
     }
 
     function apply3dCameraTransform() {
@@ -2202,11 +2294,10 @@ function evaluatePixel(samples, scenes) {
     function reset3dCamera() {
         if (!v3dCamState.target) return;
         const exag = parseFloat(document.getElementById('v3dExagRange').value);
-        const midY = ((v3dMaxEle - v3dMinEle) * 0.25) * v3dUnitScale * exag;
         v3dCamState.theta = 0;
         v3dCamState.phi = Math.PI / 3.1;
         v3dCamState.radius = 118;
-        v3dCamState.target.set(0, midY, 0);
+        v3dCamState.target.set(0, v3dAvgRelZ * exag * 0.5, 0);
         apply3dCameraTransform();
     }
 
@@ -2244,7 +2335,6 @@ function evaluatePixel(samples, scenes) {
         const speed = v3dCamState.radius * 0.0014;
         const sinT = Math.sin(v3dCamState.theta);
         const cosT = Math.cos(v3dCamState.theta);
-        // 画面の右方向 = (cosT, 0, -sinT), 画面の下方向（手前） = (sinT, 0, cosT)
         v3dCamState.target.x += (-dxPx * cosT - dyPx * sinT) * speed;
         v3dCamState.target.z += (dxPx * sinT - dyPx * cosT) * speed;
         apply3dCameraTransform();
@@ -2289,7 +2379,6 @@ function evaluatePixel(samples, scenes) {
             apply3dCameraTransform();
         }, { passive: false });
 
-        // スマホ向けタッチ操作（1本指：回転、2本指：ピンチズーム＆平行移動）
         let touchMode = 'none';
         let prevDist = 0;
         let prevMidX = 0, prevMidY = 0;
