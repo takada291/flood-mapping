@@ -114,8 +114,8 @@
         #btnResetRefine { background-color: #17a2b8; display: none; }
         #btnResetRefine:hover { background-color: #138496; }
 
-        #btnAiSearch { background-color: #6f42c1; }
-        #btnAiSearch:hover { background-color: #59339d; }
+        #btnLocationSearch { background-color: #6f42c1; }
+        #btnLocationSearch:hover { background-color: #59339d; }
 
         #btn3dArea { background-color: #0f766e; }
         #btn3dArea:hover { background-color: #0d5c56; }
@@ -130,7 +130,7 @@
         }
         #btnHideUi:hover { background-color: #343a40; }
 
-        select, input[type="text"], input[type="password"], input[type="date"] {
+        select, input[type="text"], input[type="date"] {
             padding: 5px;
             font-size: 12.5px;
             border-radius: 4px;
@@ -148,6 +148,53 @@
             border: 1px solid #ccc;
             font-size: 12.5px;
             font-weight: bold;
+        }
+
+        /* ★v3.9: 地名検索の複数候補選択バー */
+        #searchCandidatesPanel {
+            display: none;
+            position: absolute;
+            top: 10px;
+            left: 52px;
+            z-index: 1150;
+            max-width: min(460px, calc(100vw - 110px));
+            background: rgba(255, 255, 255, 0.96);
+            border: 2px solid #6f42c1;
+            border-radius: 8px;
+            padding: 7px 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.22);
+            font-size: 11.5px;
+            color: #222;
+        }
+        .cand-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            color: #59339d;
+            margin-bottom: 5px;
+        }
+        .cand-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            max-height: 115px;
+            overflow-y: auto;
+        }
+        .cand-chip {
+            background: #f3e8ff;
+            color: #4c1d95;
+            border: 1px solid #c4b5fd;
+            border-radius: 12px;
+            padding: 3px 8px;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.15s;
+        }
+        .cand-chip:hover, .cand-chip.active {
+            background: #6f42c1;
+            color: #fff;
         }
         
         #infoPanel {
@@ -415,7 +462,7 @@
         @media (max-height: 500px) {
             #controls { padding: 4px 6px; gap: 4px; }
             button { padding: 4px 8px; font-size: 11.5px; }
-            select, input[type="text"], input[type="password"], input[type="date"] { padding: 3px 4px; font-size: 11.5px; }
+            select, input[type="text"], input[type="date"] { padding: 3px 4px; font-size: 11.5px; }
             .info-box { font-size: 11px; padding: 3px 8px; }
         }
     </style>
@@ -425,7 +472,7 @@
 <button id="btnShowUi" onclick="toggleUiCollapse()">⚙️ メニュー表示</button>
 
 <div id="controls">
-    <span class="app-title">浸水地図 v3.8</span>
+    <span class="app-title">浸水地図 v3.9</span>
 
     <select id="prefSelect" onchange="changePref()">
         <option value="43.064,141.347">北海道</option>
@@ -477,9 +524,9 @@
         <option value="26.212,127.681">沖縄県</option>
     </select>
     
-    <input type="password" id="geminiApiKey" placeholder="Gemini APIキー" style="width: 100px;">
-    <input type="text" id="aiSearchInput" placeholder="県+市や地名" onkeypress="handleAiSearchEnter(event)" style="width: 120px;">
-    <button id="btnAiSearch" onclick="searchWithGemini()">🤖 検索</button>
+    <!-- ★v3.9: APIキー不要のハイブリッド検索（地名・緯度経度・GoogleマップURL対応） -->
+    <input type="text" id="locationSearchInput" placeholder="地名 または 緯度,経度" title="例: 福井県大野市 / 印旛沼 / 36.065, 136.221 / GoogleマップURL" onkeypress="handleLocationSearchEnter(event)" style="width: 175px;">
+    <button id="btnLocationSearch" onclick="searchLocation()">🔍 検索</button>
     <button id="btnGps" onclick="getLocation()">🎯 現在地</button>
 
     <div class="filter-group" title="指定した日付以前（日本時間23:59まで）の最新SAR観測データと、同一軌道12日前のデータを比較します">
@@ -516,6 +563,15 @@
 
 <div id="map">
     <div class="crosshair"></div>
+
+    <!-- ★v3.9: 地名検索で複数候補が出た場合の切替パネル -->
+    <div id="searchCandidatesPanel">
+        <div class="cand-header">
+            <span id="searchCandTitle">📍 検索候補</span>
+            <span class="refine-close" onclick="closeSearchCandidates()">✕</span>
+        </div>
+        <div id="searchCandList" class="cand-list"></div>
+    </div>
 
     <!-- 3D区域選択フローティングバー -->
     <div id="areaSelectBar">
@@ -566,7 +622,6 @@
         </div>
 
         <button style="background:#0284c7;" onclick="reset3dCamera()">🧭 視点リセット</button>
-        <!-- ★v3.8: 3DビューアPNG保存ボタン -->
         <button style="background:#10b981;" onclick="save3dScreenshot()" title="現在の3D表示を標高・観測情報付きPNG画像として保存します">📷 画像保存</button>
         <button style="background:#ef4444; margin-left:auto;" onclick="close3dViewer()">✕ 2D地図へ戻る</button>
     </div>
@@ -635,10 +690,6 @@
     }
 
     document.addEventListener("DOMContentLoaded", () => {
-        const savedKey = localStorage.getItem('gemini_api_key_flood');
-        if(savedKey) {
-            document.getElementById('geminiApiKey').value = savedKey;
-        }
         initDateInput();
         updateRefineButtonState();
     });
@@ -837,6 +888,7 @@
             alert("範囲が広すぎます。もう少しズームインしてから判定してください。");
             return;
         }
+        closeSearchCandidates();
         cancel3dAreaSelector();
         clearRefinedState();
         if (floodLayer) map.removeLayer(floodLayer);
@@ -1605,7 +1657,7 @@ function evaluatePixel(samples, scenes) {
     }
 
     // ==========================================
-    // ★v3.8: 区域限定 3D地形表示（底面浮き修正 ＆ キャプション付きPNG保存）
+    // 区域限定 3D地形表示（底面接地 ＆ キャプション付きPNG保存）
     // ==========================================
     let isSelecting3dArea = false;
     let selectRectLayer = null;
@@ -1626,6 +1678,7 @@ function evaluatePixel(samples, scenes) {
 
     function start3dAreaSelector() {
         cancel3dAreaSelector();
+        closeSearchCandidates();
         isSelecting3dArea = true;
 
         const btn = document.getElementById('btn3dArea');
@@ -1925,7 +1978,6 @@ function evaluatePixel(samples, scenes) {
         return out;
     }
 
-    // ★v3.8修正: 欠損セルが無い山地で最低標高が0mに引きずられるバグを修正
     async function buildElevationGridForBounds(bounds, segX, segY) {
         const demZ = chooseOptimalZoomForBounds(bounds, 14, 10, 36);
         const tl = map.project(bounds.getNorthWest(), demZ);
@@ -1996,9 +2048,7 @@ function evaluatePixel(samples, scenes) {
 
         if (!isFinite(minEle)) { minEle = 0; maxEle = 0; }
 
-        // 欠損セルがある場合のみ補間（内陸の微小欠損は周囲またはminEle、沿岸の海域は0m以下で補間）
         if (hasMissing) {
-            // 近傍4方向からの簡易補間を2パス実行（河川・湖沼の細い欠損を自然に埋める）
             for (let pass = 0; pass < 2; pass++) {
                 for (let iy = 0; iy < rows; iy++) {
                     for (let ix = 0; ix < cols; ix++) {
@@ -2115,7 +2165,6 @@ function evaluatePixel(samples, scenes) {
 
         v3dCamera = new THREE.PerspectiveCamera(45, rw / rh, 0.5, 1000);
 
-        // ★v3.8: 画像保存対応のため preserveDrawingBuffer を有効化
         v3dRenderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
         v3dRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         v3dRenderer.setSize(rw, rh);
@@ -2159,7 +2208,6 @@ function evaluatePixel(samples, scenes) {
         v3dTerrainMesh.scale.set(1, 1, initExag);
         v3dScene.add(v3dTerrainMesh);
 
-        // 底面の台座枠（y=0で最低標高とピタリ接地）と北マーク
         const baseFrame = new THREE.LineLoop(
             new THREE.BufferGeometry().setFromPoints([
                 new THREE.Vector3(-planeW / 2, 0, -planeH / 2),
@@ -2208,7 +2256,6 @@ function evaluatePixel(samples, scenes) {
         animate();
     }
 
-    // ★v3.8新機能: 現在の3Dビューに情報キャプションを焼き込んでPNG保存
     function save3dScreenshot() {
         if (!v3dRenderer || !v3dScene || !v3dCamera) return;
         try {
@@ -2219,10 +2266,8 @@ function evaluatePixel(samples, scenes) {
             outCanvas.height = srcCanvas.height;
             const ctx = outCanvas.getContext('2d');
 
-            // 1. 3D描画本体を転写
             ctx.drawImage(srcCanvas, 0, 0);
 
-            // 2. 左下に情報ボックス（範囲・標高・強調倍率・SAR観測日時）を焼き込み
             const dpr = Math.min(window.devicePixelRatio || 1, 2);
             const pad = Math.round(14 * dpr);
             const fontSize = Math.round(13 * dpr);
@@ -2264,7 +2309,6 @@ function evaluatePixel(samples, scenes) {
                 ctx.fillText(t, boxX + pad, boxY + pad * 0.7 + idx * lineH);
             });
 
-            // 3. ダウンロード実行
             const now = new Date();
             const jst = new Date(now.getTime() + 9 * 60 * 60 * 1000);
             const stamp = jst.toISOString().replace(/[-:T]/g, '').slice(0, 14);
@@ -2471,7 +2515,7 @@ function evaluatePixel(samples, scenes) {
     }
 
     // ==========================================
-    // SAR観測日時・雨量取得・Gemini地名検索
+    // SAR観測日時・雨量取得
     // ==========================================
     async function updateObservationDate(bounds, targetEndDate, timeRangeStart) {
         if (!bounds) return;
@@ -2572,112 +2616,190 @@ function evaluatePixel(samples, scenes) {
         }
     }
 
-    const MODEL_CANDIDATES = ["gemini-4-hydrogen", "gemini-3.8-flash"];
+    // ==========================================
+    // ★v3.9: APIキー不要 ハイブリッド検索（緯度経度・URL ／ 国土地理院＋OSM地名検索）
+    // ==========================================
+    let searchMarker = null;
+    let lastSearchCandidates = [];
 
-    async function fetchWithTimeout(url, options, timeoutMs = 40000) {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), timeoutMs);
-        try { return await fetch(url, { ...options, signal: controller.signal }); } 
-        finally { clearTimeout(timer); }
+    function normalizeForCoords(str) {
+        return str
+            .replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0))
+            .replace(/[．。]/g, '.')
+            .replace(/[，、]/g, ',')
+            .replace(/[－ー―]/g, '-')
+            .replace(/[＋]/g, '+')
+            .replace(/[：]/g, ':')
+            .replace(/\u3000/g, ' ')
+            .trim();
     }
 
-    async function callGeminiWithFallback(apiKey, basePayload) {
-        const errors = [];
-        for (const modelName of MODEL_CANDIDATES) {
-            const supportsThinking = modelName.startsWith("gemini-4") || modelName.startsWith("gemini-3");
-            const payloadWithThinking = JSON.parse(JSON.stringify(basePayload));
-            if (supportsThinking) {
-                payloadWithThinking.generationConfig = {
-                    ...(payloadWithThinking.generationConfig || {}),
-                    thinkingConfig: { thinkingLevel: "LOW" }
-                };
-            }
-            for (let attempt = 0; attempt < 2; attempt++) {
-                try {
-                    let response = await fetchWithTimeout(
-                        `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`,
-                        { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payloadWithThinking) },
-                        40000
-                    );
-                    if ((response.status === 429 || response.status === 503) && attempt === 0) {
-                        await new Promise(r => setTimeout(r, 1500));
-                        continue;
-                    }
-                    let data = await response.json();
-                    if (data.error && response.status === 400 && supportsThinking) {
-                        response = await fetchWithTimeout(
-                            `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`,
-                            { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(basePayload) },
-                            40000
-                        );
-                        data = await response.json();
-                    }
-                    if (data.error) {
-                        errors.push(`[${modelName}] ${data.error.message}`);
-                        break;
-                    }
-                    if (data.candidates && data.candidates[0] && data.candidates[0].content) {
-                        const parts = data.candidates[0].content.parts || [];
-                        const answerPart = parts.find(p => typeof p.text === 'string' && !p.thought) || parts.find(p => typeof p.text === 'string');
-                        if (answerPart) { return { text: answerPart.text, usedModel: modelName }; }
-                    }
-                    break;
-                } catch (err) {
-                    errors.push(`[${modelName}] ${err.name === 'AbortError' ? 'タイムアウト' : err.message}`);
-                    break;
-                }
-            }
+    function parseCoordinatesInput(raw) {
+        const s = normalizeForCoords(raw);
+
+        // 1. GoogleマップURL内のピン座標 (!3dLAT!4dLON) を最優先
+        const mBang = s.match(/!3d([+-]?\d+\.\d+)!4d([+-]?\d+\.\d+)/);
+        if (mBang) {
+            const lat = parseFloat(mBang[1]), lon = parseFloat(mBang[2]);
+            if (isValidLatLon(lat, lon)) return { lat, lon, label: `指定座標 (${lat.toFixed(5)}, ${lon.toFixed(5)})` };
         }
-        throw new Error(errors.join(" / ") || "AIモデルでの通信に失敗しました。");
+
+        // 2. GoogleマップURL内の画面中心 (@LAT,LON) またはクエリ (?q=LAT,LON / ll=LAT,LON)
+        const mUrl = s.match(/@([+-]?\d+\.\d+),([+-]?\d+\.\d+)/) ||
+                     s.match(/[?&](?:q|ll|query|center)=([+-]?\d+\.\d+)(?:,|%2C|\+| )+([+-]?\d+\.\d+)/i);
+        if (mUrl) {
+            const lat = parseFloat(mUrl[1]), lon = parseFloat(mUrl[2]);
+            if (isValidLatLon(lat, lon)) return { lat, lon, label: `指定座標 (${lat.toFixed(5)}, ${lon.toFixed(5)})` };
+        }
+
+        // 3. ラベル付き表記（例: 緯度:36.065, 経度:136.221）
+        const mLabeled = s.match(/緯度[:\s]*([+-]?\d+(?:\.\d+)?)[\s,/]*経度[:\s]*([+-]?\d+(?:\.\d+)?)/);
+        if (mLabeled) {
+            const lat = parseFloat(mLabeled[1]), lon = parseFloat(mLabeled[2]);
+            if (isValidLatLon(lat, lon)) return { lat, lon, label: `指定座標 (${lat.toFixed(5)}, ${lon.toFixed(5)})` };
+        }
+
+        // 4. 純粋な「緯度, 経度」または「緯度 経度」（住所番地との誤爆防止のため小数点を含む数値ペアに限定）
+        const mPair = s.match(/^\(?([+-]?\d{1,3}\.\d+)\s*[,/\s]+\s*([+-]?\d{1,3}\.\d+)\)?$/);
+        if (mPair) {
+            const lat = parseFloat(mPair[1]), lon = parseFloat(mPair[2]);
+            if (isValidLatLon(lat, lon)) return { lat, lon, label: `指定座標 (${lat.toFixed(5)}, ${lon.toFixed(5)})` };
+        }
+
+        return null;
     }
 
-    async function searchWithGemini() {
-        const apiKey = document.getElementById('geminiApiKey').value.trim();
-        const query = document.getElementById('aiSearchInput').value.trim();
-        
-        if (!apiKey) {
-            alert("Gemini APIキーを入力してください。");
+    function isValidLatLon(lat, lon) {
+        return !isNaN(lat) && !isNaN(lon) && lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180;
+    }
+
+    function moveToSearchPoint(lat, lon, label, zoomLevel = 14) {
+        const targetZoom = Math.max(zoomLevel, MIN_ANALYZE_ZOOM);
+        map.setView([lat, lon], targetZoom);
+        if (searchMarker) map.removeLayer(searchMarker);
+        searchMarker = L.circleMarker([lat, lon], {
+            radius: 7,
+            color: '#6f42c1',
+            weight: 2.5,
+            fillColor: '#a855f7',
+            fillOpacity: 0.55
+        }).addTo(map).bindPopup(`<strong>📍 ${escapeHtml(label)}</strong><br><span style="font-size:11px; color:#555;">${lat.toFixed(5)}, ${lon.toFixed(5)}</span>`).openPopup();
+    }
+
+    function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    function closeSearchCandidates() {
+        document.getElementById('searchCandidatesPanel').style.display = 'none';
+    }
+
+    function renderSearchCandidates(candidates, activeIdx) {
+        const panel = document.getElementById('searchCandidatesPanel');
+        const listEl = document.getElementById('searchCandList');
+        const titleEl = document.getElementById('searchCandTitle');
+        if (!candidates || candidates.length <= 1) {
+            panel.style.display = 'none';
             return;
         }
+        titleEl.innerText = `📍 検索候補（${candidates.length}件・タップで移動）`;
+        listEl.innerHTML = candidates.map((c, idx) => {
+            const cls = idx === activeIdx ? 'cand-chip active' : 'cand-chip';
+            return `<span class="${cls}" onclick="selectSearchCandidate(${idx})">${escapeHtml(c.shortTitle)}</span>`;
+        }).join('');
+        panel.style.display = 'block';
+    }
+
+    function selectSearchCandidate(idx) {
+        const item = lastSearchCandidates[idx];
+        if (!item) return;
+        moveToSearchPoint(item.lat, item.lon, item.title, item.zoom || 13);
+        renderSearchCandidates(lastSearchCandidates, idx);
+    }
+
+    async function searchLocation() {
+        const inputEl = document.getElementById('locationSearchInput');
+        const query = inputEl.value.trim();
         if (!query) {
-            alert("検索したい場所やテキストを入力してください。");
+            alert("地名（例: 福井県大野市、印旛沼）または 緯度,経度（例: 36.065, 136.221）を入力してください。");
             return;
         }
 
-        localStorage.setItem('gemini_api_key_flood', apiKey);
+        closeSearchCandidates();
 
-        const btn = document.getElementById('btnAiSearch');
+        // 1. まず緯度経度・GoogleマップURLとして解釈できるか判定
+        const parsedCoord = parseCoordinatesInput(query);
+        if (parsedCoord) {
+            lastSearchCandidates = [];
+            moveToSearchPoint(parsedCoord.lat, parsedCoord.lon, parsedCoord.label, 15);
+            return;
+        }
+
+        // 2. 地名検索（国土地理院 住所検索API → ヒットしなければOSM Nominatimへフォールバック）
+        const btn = document.getElementById('btnLocationSearch');
         btn.innerText = "⏳ 検索中...";
         btn.disabled = true;
 
         try {
-            const prompt = `あなたは優秀な地理情報アシスタントです。以下のテキストからユーザーが見たい対象の場所を推測し、その中心座標（緯度・経度）をJSON形式で返してください。\nテキスト: "${query}"\n出力形式: {"lat": 緯度, "lon": 経度}\n※純粋なJSON文字列のみを出力してください。`;
-            const payload = {
-                contents: [{ parts: [{ text: prompt }] }],
-                generationConfig: { response_mime_type: "application/json" }
-            };
+            let candidates = [];
 
-            const result = await callGeminiWithFallback(apiKey, payload);
-            const text = result.text.replace(/```json/g, '').replace(/```/g, '').trim();
-            const coords = JSON.parse(text);
-            
-            if (coords.lat && coords.lon) {
-                map.setView([coords.lat, coords.lon], 13);
-            } else {
-                throw new Error("座標データが正しく取得できませんでした");
+            // 国土地理院 住所検索API（無料・キー不要）
+            try {
+                const gsiRes = await fetch(`https://msearch.gsi.go.jp/address-search/AddressSearch?q=${encodeURIComponent(query)}`);
+                if (gsiRes.ok) {
+                    const gsiData = await gsiRes.json();
+                    if (Array.isArray(gsiData) && gsiData.length > 0) {
+                        candidates = gsiData.slice(0, 8).map(f => {
+                            const lon = f.geometry.coordinates[0];
+                            const lat = f.geometry.coordinates[1];
+                            const title = (f.properties && f.properties.title) ? f.properties.title : query;
+                            return { lat, lon, title, shortTitle: title, zoom: 13 };
+                        });
+                    }
+                }
+            } catch (e) {
+                console.warn("国土地理院API検索エラー:", e);
             }
-            
+
+            // 国土地理院APIで0件のとき（湖沼・山岳・施設名など）はOSM Nominatimへフォールバック
+            if (candidates.length === 0) {
+                const nomRes = await fetch(`https://nominatim.openstreetmap.org/search?format=json&countrycodes=jp&accept-language=ja&limit=6&q=${encodeURIComponent(query)}`);
+                if (nomRes.ok) {
+                    const nomData = await nomRes.json();
+                    if (Array.isArray(nomData) && nomData.length > 0) {
+                        candidates = nomData.map(item => {
+                            const full = item.display_name || query;
+                            const shortTitle = full.split(',')[0] + (full.split(',')[1] ? ` (${full.split(',')[1].trim()})` : '');
+                            return {
+                                lat: parseFloat(item.lat),
+                                lon: parseFloat(item.lon),
+                                title: full,
+                                shortTitle: shortTitle,
+                                zoom: 13
+                            };
+                        });
+                    }
+                }
+            }
+
+            if (candidates.length === 0) {
+                alert(`「${query}」に該当する場所が見つかりませんでした。\n都道府県名を付けるか、緯度,経度（例: 36.065, 136.221）を入力してみてください。`);
+                return;
+            }
+
+            lastSearchCandidates = candidates;
+            selectSearchCandidate(0);
         } catch (error) {
             console.error(error);
-            alert("AIによる場所の特定に失敗しました。APIキーや入力内容を確認してください。\n詳細: " + error.message);
+            alert("場所の検索中に通信エラーが発生しました。\n詳細: " + error.message);
         } finally {
-            btn.innerText = "🤖 検索";
+            btn.innerText = "🔍 検索";
             btn.disabled = false;
         }
     }
 
-    function handleAiSearchEnter(event) {
-        if (event.key === 'Enter') searchWithGemini();
+    function handleLocationSearchEnter(event) {
+        if (event.key === 'Enter') searchLocation();
     }
 
     function changePref() {
